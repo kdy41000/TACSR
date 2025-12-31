@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.skt.tacs.mapper.LoginMapper">
+
+	<resultMap type="UserInfo" id="resultUserInfoById">
+		<result property="userId"    		  column="USER_ID"             javaType="java.lang.String" />  
+		<result property="userNm"          	  column="USER_NAME"           javaType="java.lang.String" />    
+		<result property="passwd"             column="PASSWD"              javaType="java.lang.String" />   
+		<result property="createDate"         column="FRST_LOGIN_DTM"      javaType="java.lang.String" />    
+		<result property="updateDate"         column="LAST_UPD_DTM"        javaType="java.lang.String" />    
+		<result property="logginCnt"          column="LOGGIN_CNT"          javaType="java.lang.Integer" />    
+		<result property="lastLogginTime"     column="LAST_LOGGIN_TIME"    javaType="java.lang.String" />    
+		<result property="lastIdUpdate"       column="LAST_UPD_ID"         javaType="java.lang.String" />
+		<result property="orgId"         	  column="ORG_ID"        	   javaType="java.lang.String" />    
+		<result property="orgNm"       		  column="ORG_NAME"      	   javaType="java.lang.String" />
+		<result property="auth"           	  column="TACS_AUTH"           javaType="java.lang.String" />
+		<result property="loginFailCnt"       column="LOGIN_FAIL_CNT"      javaType="java.lang.Integer" />
+	</resultMap>
+
+    <select id="selectTokenInfoByUserId" resultType="map" parameterType="map">
+        SELECT
+            USER_ID
+			, ACCESS_TOKEN
+			, REFRESH_TOKEN
+            , LOGIN_TIME
+        FROM ADMP_USER_SESSION 
+        WHERE USER_ID = #{userId}
+    </select>
+
+    <select id="selectUserInfoById" resultMap="resultUserInfoById" parameterType="string">
+		SELECT
+			USER_ID
+			, USER_NAME
+			, PASSWD
+			, FRST_LOGIN_DTM
+			, LAST_LOGGIN_TIME
+			, LOGGIN_CNT
+			, LAST_UPD_ID
+			, ORG_ID
+			, ORG_NAME
+			, TACS_AUTH
+			, LOGIN_FAIL_CNT
+		FROM 
+			ADMP_USER
+		WHERE
+			USER_ID = #{userId}
+	</select>
+
+    <select id="login" resultMap="resultUserInfoById" parameterType="string">
+		SELECT
+			USER_ID
+			, USER_NAME
+			, PASSWD
+			, FRST_LOGIN_DTM
+			, LAST_LOGGIN_TIME
+			, LOGGIN_CNT
+			, LAST_UPD_ID
+			, ORG_ID
+			, ORG_NAME
+			, TACS_AUTH
+			, LOGIN_FAIL_CNT
+		FROM 
+			ADMP_USER
+		WHERE
+			USER_ID = #{userId} AND PASSWD = #{passwd}
+	</select>
+
+	<update id="initLoginFailCnt" parameterType="string">
+		UPDATE
+			ADMP_USER
+		SET
+			LOGIN_FAIL_CNT = 0
+		WHERE
+			USER_ID = #{userId}
+	</update>
+
+	<update id="updateUserLoginFailCount" parameterType="string">
+		UPDATE 
+			ADMP_USER
+		SET 
+		    LOGIN_FAIL_CNT  = LOGIN_FAIL_CNT + 1
+		 WHERE 
+		 	USER_ID = #{userId}
+	</update>
+
+	<delete id="deleteTokensByUserId" parameterType="string">
+		DELETE FROM ADMP_USER_SESSION 
+		WHERE USER_ID = #{userId}
+	</delete>
+
+	<insert id="insertTokenInfo" parameterType="map">
+		INSERT INTO ADMP_USER_SESSION (USER_ID, ACCESS_TOKEN, REFRESH_TOKEN, LOGIN_TIME)
+		VALUES(#{userId}, #{accessToken}, #{refreshToken}, NOW())
+	</insert>
+
+	<select id="validateAccessToken" resultType="int" parameterType="string">
+		SELECT COUNT(*) FROM ADMP_USER_SESSION  WHERE ACCESS_TOKEN = #{accessToken}
+	</select>
+
+	<select id="validateRefreshToken" resultType="int" parameterType="string">
+		SELECT COUNT(*) FROM ADMP_USER_SESSION  WHERE REFRESH_TOKEN = #{refreshToken}
+	</select>
+
+	<update id="updateAccessToken" parameterType="map">
+		UPDATE ADMP_USER_SESSION 
+		SET ACCESS_TOKEN = #{accessToken}
+		WHERE USER_ID = #{userId}
+	</update>
+
+	<update id="updateRefreshToken" parameterType="map">
+		UPDATE ADMP_USER_SESSION 
+		SET REFRESH_TOKEN = #{refreshToken}
+		WHERE USER_ID = #{userId}
+	</update>
+
+	<insert id="insertUserInfo" parameterType="UserInfo">
+		INSERT INTO ADMP_USER ( 
+			USER_ID, PASSWD, USER_NAME, ORG_ID, ORG_NAME, TACS_AUTH, FRST_LOGIN_DTM, LAST_LOGGIN_TIME
+		) VALUES (
+			#{userId}, #{passwd}, #{userNm}, #{orgId}, #{orgNm}, '3', NOW(), DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+		)
+	</insert>
+	
+	<update id="updateUserInfo" parameterType="UserInfo">
+		UPDATE 
+			ADMP_USER
+		SET 
+		 	PASSWD		 		= #{passwd}
+			, USER_NAME 		= #{userNm}
+		    , ORG_ID 			= #{orgId}
+		    , ORG_NAME 			= #{orgNm}
+		    , LAST_LOGGIN_TIME  = DATE_FORMAT(NOW(), '%Y%m%d%H%i%s')
+		    , LOGIN_FAIL_CNT = 0
+			, LAST_UPD_DTM 	= NOW()
+		 WHERE 
+		 	USER_ID = #{userId}
+	</update>
+
+</mapper>

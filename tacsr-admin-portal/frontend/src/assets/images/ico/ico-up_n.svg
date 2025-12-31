@@ -1,0 +1,18 @@
+<svg id="펼침_PC" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: red;
+        opacity: 0;
+      }
+
+      .cls-2 {
+        fill: #222;
+      }
+    </style>
+  </defs>
+  <g id="btn_접힘_펼침_PC" data-name="btn_접힘 / 펼침_PC" transform="translate(0 18) rotate(-90)">
+    <rect id="area" class="cls-1" width="18" height="18" transform="translate(0 0)"/>
+    <path id="ico" class="cls-2" d="M5.513,2.061.918,6.717-.093,5.68,5.513,0,11.12,5.681,10.109,6.718Z" transform="translate(12.623 3.487) rotate(90)"/>
+  </g>
+</svg>

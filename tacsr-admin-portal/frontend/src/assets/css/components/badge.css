@@ -1,0 +1,204 @@
+
+/* -------------------------
+// badge
+// ---------------------- */
+
+.mu-badge-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  -webkit-gap: 0.5rem;
+}
+
+/* basic */
+.mu-badge {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 3.125rem;
+  height: 1.375rem;
+  padding: 0 0.625rem;
+  white-space: nowrap;
+  border-radius: 0.75rem;
+  background-color: rgba(90, 106, 133, 0.48);
+  font-size: 0.875rem;
+  color: #fff;
+  vertical-align: middle;
+}
+
+.mu-badge-label {
+  text-transform: capitalize;
+}
+
+/* size */
+.mu-badge-lg {
+  min-width: 6rem;
+  height: 2rem;
+  padding: 0 1rem;
+  border-radius: calc(var(--element-border-radius) * 1.5);
+}
+
+/* theme */
+.mu-badge-primary {
+  background-color: var(--primary);
+  color: #fff;
+}
+
+.mu-badge-secondary {
+  background-color: var(--secondary);
+  color: #fff;
+}
+
+.mu-badge-positive {
+  background-color: var(--positive);
+  color: #fff;
+}
+
+.mu-badge-negative {
+  background-color: var(--negative);
+  color: #fff;
+}
+
+.mu-badge-success {
+  background-color: var(--success);
+  color: #fff;
+}
+
+.mu-badge-info {
+  background-color: var(--info);
+  color: #fff;
+}
+
+.mu-badge-danger {
+  background-color: var(--danger);
+  color: #fff;
+}
+
+.mu-badge-warning {
+  background-color: var(--warning);
+  color: #fff;
+}
+
+.mu-badge-dark {
+  background-color: var(--dark);
+  color: #fff;
+}
+
+.mu-badge-light {
+  background-color: var(--bg-light);
+}
+
+/* rounded */
+.mu-badge-round {
+  border-radius: 0.75rem;
+}
+
+.mu-badge-round.mu-badge-lg {
+  border-radius: 1rem;
+}
+
+/* outline */
+.mu-badge-outline {
+  border: 1px solid #8D9DBD;
+  background-color: #F5F7FB;
+  color: var(--info);
+}
+
+.mu-badge-outline.mu-badge-primary {
+  border: 1px solid currentColor;
+  color: var(--primary);
+}
+
+.mu-badge-outline.mu-badge-secondary {
+  border: 1px solid currentColor;
+  color: var(--secondary);
+}
+
+.mu-badge-outline.mu-badge-positive {
+  border: 1px solid #96C2FF;
+  color: var(--positive);
+  background-color: #ECF4FF;
+}
+
+.mu-badge-outline.mu-badge-negative {
+  border: 1px solid #FFC4BF;
+  color: var(--negative);
+  background-color: #FFF6F6;
+}
+
+.mu-badge-outline.mu-badge-success {
+  border: 1px solid currentColor;
+  color: var(--success);
+}
+
+.mu-badge-outline.mu-badge-info {
+  border: 1px solid currentColor;
+  color: var(--info);
+}
+
+.mu-badge-outline.mu-badge-dark {
+  border: 1px solid currentColor;
+  color: var(--dark);
+}
+
+.mu-badge-outline.mu-badge-light {
+  border-color: var(--border-basic);
+}
+
+/* -------------------------
+// category & rating badge
+// ---------------------- */
+.badge-rating-01 {
+  background-color: #4f9559;
+}
+
+.badge-rating-02 {
+  background-color: #5ac469;
+}
+
+.badge-rating-03 {
+  background-color: #6fa5d5;
+}
+
+.badge-rating-04 {
+  background-color: #acceed;
+}
+
+.badge-rating-05 {
+  background-color: #fca82e;
+}
+
+.badge-rating-06 {
+  background-color: #fb7045;
+}
+
+.badge-rating-07 {
+  background-color: #f04249;
+}
+
+/* -------------------------
+// ranking badge 1위 ~ 5위
+// ---------------------- */
+.mu-badge[class*="badge-ranking-"] {
+  position: relative;
+  width: 2.125rem;
+  min-width: auto;
+  height: 2.75rem;
+  padding-bottom: 0.25rem;
+  border-radius: 0.125rem;
+  border-top-left-radius: 0.25rem;
+  border-top-right-radius: 0.25rem;
+  color: #fff;
+  font-size: 0.813rem !important;
+  -webkit-clip-path: polygon(100% 0, 100% 100%, 50% 80%, 0 100%, 0 0);
+  clip-path: polygon(100% 0, 100% 100%, 50% 80%, 0 100%, 0 0);
+}
+
+.badge-ranking-bad {
+  background-image: linear-gradient(to bottom, #fa4141, #fd8d51 3%, #fa4141 16%);
+}
+
+.badge-ranking-good {
+  background-image: linear-gradient(to bottom, #6fa5d5, #a1c7e9 3%, #6fa5d5 17%);
+}

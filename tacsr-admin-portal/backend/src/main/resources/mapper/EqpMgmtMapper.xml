@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.skt.tacs.mapper.EqpMgmtMapper">	
+    <sql id="queryCond">
+        <if test='searchMtsoId != null and searchMtsoId != ""'>
+            AND le.MTSO_ID = #{searchMtsoId}
+        </if>
+        <if test='searchEqpClId != null and searchEqpClId != ""'>
+            AND le.EQP_CL_ID = #{searchEqpClId}
+        </if>
+        <if test='searchEqpTypCd != null and searchEqpTypCd != ""'>
+            AND le.EQP_TYP_CD = #{searchEqpTypCd}
+        </if>
+        <if test='searchEqpNm != null and searchEqpNm != ""'>
+            AND (EMS_EQP_ID IN 
+                    ( SELECT EQP_ID 
+                        FROM LINK_EQP 
+                        WHERE UPPER(EQP_NM) LIKE CONCAT('%', UPPER(#{searchEqpNm}), '%')
+                        OR UPPER(EQP_EMS_NM) LIKE CONCAT('%', UPPER(#{searchEqpNm}), '%') 
+                    ) 
+                    OR (UPPER(le.EQP_NM) LIKE CONCAT('%', UPPER(#{searchEqpNm}), '%')
+                        OR UPPER(le.EQP_EMS_NM) LIKE CONCAT('%', UPPER(#{searchEqpNm}), '%')))
+        </if>
+        <if test='searchRepIpAddr != null and searchRepIpAddr != ""'>
+            AND ( REP_IP_ADDR LIKE CONCAT('%', #{searchRepIpAddr}, '%')
+                OR REP_IP_ADDR_1 LIKE CONCAT('%', #{searchRepIpAddr}, '%')
+                OR REP_IP_ADDR_2 LIKE CONCAT('%', #{searchRepIpAddr}, '%')
+                OR REP_IP_ADDR_3 LIKE CONCAT('%', #{searchRepIpAddr}, '%')
+                OR REP_IP_ADDR_4 LIKE CONCAT('%', #{searchRepIpAddr}, '%')
+                OR REP_IP_ADDR_5 LIKE CONCAT('%', #{searchRepIpAddr}, '%'))
+        </if>
+    </sql>
+
+    <select id="selectEqpTotalCount" resultType="int" parameterType="map">
+		SELECT
+			COUNT(*)
+		FROM LINK_EQP le 
+        WHERE 1 = 1
+        <include refid="queryCond"/>
+	</select>
+
+    <select id="selectEqpList" resultType="CamelCaseMap" parameterType="map">
+        SELECT
+            parent.EQP_ID AS EMS_ID
+            , parent.EQP_NM AS EMS_NM
+			, parent.REP_IP_ADDR AS EMS_IP
+			, child.EQP_ID AS EQP_ID
+            , child.EQP_TYP_CD AS EQP_TYP_CD
+			, child.EQP_NM AS EQP_NM
+			, child.EQP_EMS_NM AS EQP_EMS_NM
+			, child.EQP_SCL_ID AS EQP_SCL_ID
+			, child.SRVC_NET_CD AS SRVC_NET_CD
+			, child.MNFT_BP_ID AS MNFT_BP_ID
+			, child.SPLY_BP_ID AS SPLY_BP_ID
+			, child.REP_IP_ADDR AS REP_IP_ADDR
+			, child.EMS_EQP_ID AS EMS_EQP_ID
+			, child.EQP_CL_ID AS EQP_CL_ID
+			, child.EQP_CL_NM AS EQP_CL_NM
+			, child.MTSO_ID AS MTSO_ID
+			, child.MTSO_NM AS MTSO_NM
+			, child.EQP_TYP_CD AS EQP_TYP_CD
+			, child.LEVEL AS LEVEL
+			, child.REP_IP_ADDR_1 AS REP_IP_ADDR_1
+			, child.REP_IP_ADDR_2 AS REP_IP_ADDR_2
+			, child.REP_IP_ADDR_3 AS REP_IP_ADDR_3
+			, child.REP_IP_ADDR_4 AS REP_IP_ADDR_4
+			, child.REP_IP_ADDR_5 AS REP_IP_ADDR_5
+			, vendor.CD_VALUE AS SPLY_BP_NM
+			, child.SORT_LEVEL
+        FROM (
+            SELECT
+                EQP_ID
+                , EQP_TYP_CD
+                , le.EQP_NM 
+                , le.EQP_EMS_NM 
+                , le.EQP_SCL_ID 
+                , MNFT_BP_ID
+                , SRVC_NET_CD
+                , SPLY_BP_ID
+                , REP_IP_ADDR
+                , EMS_EQP_ID
+                , EQP_CL_ID
+                , EQP_CL_NM
+                , MTSO_ID
+                , MTSO_NM
+                , LEVEL
+                , REP_IP_ADDR_1
+                , REP_IP_ADDR_2
+                , REP_IP_ADDR_3
+                , REP_IP_ADDR_4
+                , REP_IP_ADDR_5
+                , IFNULL(LEVEL, 9999) AS SORT_LEVEL
+            FROM LINK_EQP le 
+            WHERE 1 = 1
+            <include refid="queryCond"/>
+            ) child
+        LEFT OUTER JOIN LINK_EQP parent
+            ON child.EMS_EQP_ID = parent.EQP_ID
+        LEFT OUTER JOIN CODE vendor
+            ON child.SPLY_BP_ID = vendor.CD_ID 
+            AND vendor.CD_GRP_ID = (SELECT CD_GRP_ID FROM CODE_GROUP WHERE GRP_NM = 'VENDOR' LIMIT 1)
+		<choose>
+            <when test="sortModel != null and sortModel.size() > 0">
+                <trim prefix="ORDER BY" suffixOverrides=",">
+                    <foreach collection="sortModel" item="s" separator=",">
+                        <choose>
+                            <when test='s.colId == "MTSO_NM"'>MTSO_NM</when>
+                            <when test='s.colId == "SPLY_BP_NM"'>SPLY_BP_NM</when>
+                            <when test='s.colId == "EQP_CL_NM"'>EQP_CL_NM</when>
+                            <when test='s.colId == "EMS_ID"'>EMS_ID</when>
+                            <when test='s.colId == "EMS_NM"'>EMS_NM</when>
+                            <when test='s.colId == "EMS_IP"'>EMS_IP</when>
+                            <when test='s.colId == "EQP_ID"'>EQP_ID</when>
+                            <when test='s.colId == "EQP_NM"'>EQP_NM</when>
+                            <when test='s.colId == "EQP_EMS_NM"'>EQP_EMS_NM</when>
+                            <when test='s.colId == "REP_IP_ADDR"'>REP_IP_ADDR</when>
+							<when test='s.colId == "REP_IP_ADDR1"'>REP_IP_ADDR_1</when>
+							<when test='s.colId == "REP_IP_ADDR2"'>REP_IP_ADDR_2</when>
+                        </choose>
+                        <choose>
+                            <when test='s.sort == "asc"'>ASC</when>
+                            <otherwise>DESC</otherwise>
+                        </choose>
+                    </foreach>
+                </trim>
+            </when>
+            <otherwise>
+               ORDER BY child.SPLY_BP_ID, child.SORT_LEVEL + 0, child.EQP_SCL_ID, child.EQP_NM
+            </otherwise>
+        </choose>
+        <if test="!isExcelDownload">
+		    LIMIT #{pageSize} OFFSET #{startIndex}
+        </if>
+    </select>
+
+    <select id="selectEqpListByIp" resultType="CamelCaseMap" parameterType="map">
+        SELECT 
+			EQP_NM
+            , REP_IP_ADDR
+            , REP_IP_ADDR_1
+            , REP_IP_ADDR_2
+            , REP_IP_ADDR_3
+            , REP_IP_ADDR_4
+            , REP_IP_ADDR_5
+			, (SELECT EQP_NM FROM LINK_EQP WHERE EQP_ID = le.EMS_EQP_ID) AS EMS_NM 
+		FROM LINK_EQP le
+		WHERE 1=1
+			<if test="eqpId != null and eqpId != ''">
+				AND EQP_ID != #{eqpId}
+			</if>
+			AND (
+			REP_IP_ADDR = #{repIpAddr} OR REP_IP_ADDR_1 = #{repIpAddr} OR REP_IP_ADDR_2 = #{repIpAddr} OR REP_IP_ADDR_3 = #{repIpAddr} OR REP_IP_ADDR_4 = #{repIpAddr} OR REP_IP_ADDR_5 = #{repIpAddr}
+			<if test="repIpAddr1 != null and repIpAddr1 != ''">
+		    OR REP_IP_ADDR = #{repIpAddr1} OR REP_IP_ADDR_1 = #{repIpAddr1} OR REP_IP_ADDR_2 = #{repIpAddr1} OR REP_IP_ADDR_3 = #{repIpAddr1} OR REP_IP_ADDR_4 = #{repIpAddr1} OR REP_IP_ADDR_5 = #{repIpAddr1}
+		    </if>
+		    <if test="repIpAddr2 != null and repIpAddr2 != ''">
+		    OR REP_IP_ADDR = #{repIpAddr2} OR REP_IP_ADDR_1 = #{repIpAddr2} OR REP_IP_ADDR_2 = #{repIpAddr2} OR REP_IP_ADDR_3 = #{repIpAddr2} OR REP_IP_ADDR_4 = #{repIpAddr2} OR REP_IP_ADDR_5 = #{repIpAddr2}
+		    </if>
+		    <if test="repIpAddr3 != null and repIpAddr3 != ''">
+		    OR REP_IP_ADDR = #{repIpAddr3} OR REP_IP_ADDR_1 = #{repIpAddr3} OR REP_IP_ADDR_2 = #{repIpAddr3} OR REP_IP_ADDR_3 = #{repIpAddr3} OR REP_IP_ADDR_4 = #{repIpAddr3} OR REP_IP_ADDR_5 = #{repIpAddr3}
+		    </if>
+		    <if test="repIpAddr4 != null and repIpAddr4 != ''">
+		    OR REP_IP_ADDR = #{repIpAddr4} OR REP_IP_ADDR_1 = #{repIpAddr4} OR REP_IP_ADDR_2 = #{repIpAddr4} OR REP_IP_ADDR_3 = #{repIpAddr4} OR REP_IP_ADDR_4 = #{repIpAddr4} OR REP_IP_ADDR_5 = #{repIpAddr4}
+		    </if>
+		    <if test="repIpAddr5 != null and repIpAddr5 != ''">
+		    OR REP_IP_ADDR = #{repIpAddr5} OR REP_IP_ADDR_1 = #{repIpAddr5} OR REP_IP_ADDR_2 = #{repIpAddr5} OR REP_IP_ADDR_3 = #{repIpAddr5} OR REP_IP_ADDR_4 = #{repIpAddr5} OR REP_IP_ADDR_5 = #{repIpAddr5}
+		    </if>)
+    </select>
+
+    <select id="getMaxEqpId" resultType="java.lang.Long">
+		SELECT 
+			IFNULL(MAX(EQP_ID), '10000000000') + 1
+		FROM 
+			LINK_EQP
+		WHERE 
+			LENGTH(EQP_ID) = 11
+	</select>
+
+    <insert id="insertEqp" parameterType="java.util.Map" >
+		INSERT INTO LINK_EQP (
+			EQP_ID
+			, EQP_TYP_CD
+			, EQP_NM
+			, EQP_EMS_NM
+			, EQP_SCL_ID
+			, SRVC_NET_CD
+			, MNFT_BP_ID
+			, SPLY_BP_ID
+			, REP_IP_ADDR
+			<if test="emsEqpId != null and emsEqpId != ''">		, EMS_EQP_ID</if>
+			, EQP_CL_ID
+			, EQP_CL_NM
+			, MTSO_ID
+			, MTSO_NM
+			, LEVEL
+			<if test="repIpAddr1 != null and repIpAddr1 != ''">	, REP_IP_ADDR_1</if>
+			<if test="repIpAddr2 != null and repIpAddr2 != ''">	, REP_IP_ADDR_2</if>
+			<if test="repIpAddr3 != null and repIpAddr3 != ''">	, REP_IP_ADDR_3</if>
+			<if test="repIpAddr4 != null and repIpAddr4 != ''">	, REP_IP_ADDR_4</if>
+			<if test="repIpAddr5 != null and repIpAddr5 != ''">	, REP_IP_ADDR_5</if>
+			, FRST_REG_ID
+            , FRST_REG_DTM
+			, LAST_UPD_ID 
+            , LAST_UPD_DTM
+		) VALUES (
+			  #{eqpId}
+            , #{eqpTypCd}
+            , #{eqpNm}
+            , #{eqpEmsNm}
+            , #{eqpSclId}
+            , #{srvcNetCd}
+            , #{mnftBpId}
+            , #{splyBpId}
+            , #{repIpAddr}
+			<if test="emsEqpId != null and emsEqpId != ''">		, #{emsEqpId}</if>
+            , #{eqpClId}
+            , #{eqpClNm}
+            , #{mtsoId}
+            , #{mtsoNm}
+			<choose>
+				<when test="eqpTypCd eq 'EMS'.toString()">, #{level}</when>
+				<otherwise>, ''</otherwise>
+			</choose>
+			<if test="repIpAddr1 != null and repIpAddr1 != ''">	, #{repIpAddr1}</if>
+			<if test="repIpAddr2 != null and repIpAddr2 != ''">	, #{repIpAddr2}</if>
+			<if test="repIpAddr3 != null and repIpAddr3 != ''">	, #{repIpAddr3}</if>
+			<if test="repIpAddr4 != null and repIpAddr4 != ''">	, #{repIpAddr4}</if>
+			<if test="repIpAddr5 != null and repIpAddr5 != ''">	, #{repIpAddr5}</if>
+            , #{userId}
+			, now()
+			, #{userId}
+			, now()
+		)
+	</insert>
+
+    <update id="updateEqp" parameterType="java.util.Map">
+		UPDATE 
+			LINK_EQP
+		SET
+            EQP_TYP_CD = #{eqpTypCd}
+			, EQP_NM       = #{eqpNm}     
+			, EQP_EMS_NM   = #{eqpEmsNm} 
+			, EQP_SCL_ID   = #{eqpSclId} 
+			, SRVC_NET_CD  = #{srvcNetCd}
+			, MNFT_BP_ID   = #{mnftBpId} 
+			, SPLY_BP_ID   = #{splyBpId} 
+			, REP_IP_ADDR  = #{repIpAddr}
+			, REP_IP_ADDR_1  = #{repIpAddr1}
+			, REP_IP_ADDR_2  = #{repIpAddr2}
+			, REP_IP_ADDR_3  = #{repIpAddr3}
+			, REP_IP_ADDR_4  = #{repIpAddr4}
+			, REP_IP_ADDR_5  = #{repIpAddr5}
+			, EMS_EQP_ID   = #{emsEqpId} 
+			, EQP_CL_ID    = #{eqpClId}  
+			, EQP_CL_NM    = #{eqpClNm}  
+			, MTSO_ID      = #{mtsoId}    
+			, MTSO_NM      = #{mtsoNm}    
+			<choose>
+				<when test="eqpTypCd == 'EMS'">, LEVEL = #{level}</when>
+				<when test="eqpTypCd == 'NE'">, LEVEL = ''</when>
+			</choose>
+            , LAST_UPD_ID = #{userId}
+            , LAST_UPD_DTM = now()
+		WHERE 
+			EQP_ID		   = #{eqpId}    
+	</update>
+
+    <delete id="deleteEqp" parameterType="map">
+        DELETE FROM LINK_EQP
+         WHERE EQP_ID = #{eqpId}
+    </delete>
+
+	<delete id="deleteEqpApiKeys" parameterType="map">
+		DELETE FROM EMS_API_KEY
+		 WHERE EQP_ID = #{eqpId}
+	</delete>
+</mapper>

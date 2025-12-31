@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.skt.tacs.mapper.AccountMapper">	
+     
+	<select id="selectLogMgmtListTotalCount" resultType="int" parameterType="map">
+		SELECT
+			COUNT(*)
+		FROM 
+			ADMP_USER TSU
+			LEFT OUTER JOIN ADMP_USER_LOG TSWL
+			ON TSU.USER_ID = TSWL.USER_ID 
+		WHERE 1=1 
+        AND (
+            TSWL.EVNT_DTM <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s')
+            AND TSWL.EVNT_DTM <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
+        )
+		<choose>
+			<when test='searchType == "id" and searchValue != ""'>
+				AND TSWL.USER_ID LIKE CONCAT('%',#{searchValue},'%')
+			</when>
+			<when test='searchType == "name" and searchValue != ""'>
+				AND TSU.USER_NAME LIKE CONCAT('%',#{searchValue},'%')
+			</when>
+			<when test='searchType == "ip" and searchValue != ""'>
+				AND TSWL.IP_ADDR LIKE CONCAT('%',#{searchValue},'%')
+			</when>
+			<when test='searchType == "menu" and searchValue != ""'>
+				AND TSWL.MENU_NAME LIKE CONCAT('%',#{searchValue},'%')
+			</when>
+		</choose>
+	</select>
+
+    <select id="selectLogMgmtList" resultType="CamelCaseMap" parameterType="map">
+        SELECT
+			TSWL.MGR_ID,
+			DATE_FORMAT(TSWL.EVNT_DTM, '%Y-%m-%d %H:%i:%s') AS EVNT_DTM,
+			TSU.ORG_NAME,
+			TSWL.USER_ID,
+			TSU.USER_NAME,
+			roll.CD_VALUE AS AUTH_NM,
+			TSWL.MENU_ID,
+			IFNULL(TSWL.MENU_NAME,'') AS MENU_NAME,
+			TSWL.IP_ADDR,
+			IFNULL(TSWL.SEARCH_ACT, '-') AS SEARCH_ACT,
+            TSWL.SEARCH_KEYWORD
+		FROM
+			ADMP_USER TSU
+			LEFT OUTER JOIN ADMP_USER_LOG TSWL
+			ON TSU.USER_ID = TSWL.USER_ID
+            LEFT OUTER JOIN 
+            (SELECT
+                c.CD_ID,
+                c.CD_VALUE
+            FROM CODE c
+            JOIN CODE_GROUP cg
+                ON c.CD_GRP_ID = cg.CD_GRP_ID
+            WHERE cg.GRP_NM = 'ROLL_ID'
+            AND c.USE_YN = 'Y') roll
+            ON TSU.TACS_AUTH = roll.CD_ID
+		WHERE 1=1
+        AND (
+        TSWL.EVNT_DTM <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s')
+        AND TSWL.EVNT_DTM <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
+        )
+        AND TSWL.MENU_NAME IS NOT NULL
+		<choose>
+			<when test='searchType == "id" and searchValue != ""'>
+				AND TSWL.USER_ID LIKE CONCAT('%',#{searchValue},'%')
+			</when>
+			<when test='searchType == "name" and searchValue != ""'>
+				AND TSU.USER_NAME LIKE CONCAT('%',#{searchValue},'%')
+			</when>
+			<when test='searchType == "ip" and searchValue != ""'>
+				AND TSWL.IP_ADDR LIKE CONCAT('%',#{searchValue},'%')
+			</when>
+			<when test='searchType == "menu" and searchValue != ""'>
+				AND TSWL.MENU_NAME LIKE CONCAT('%',#{searchValue},'%')
+			</when>
+		</choose>
+		<choose>
+            <when test="sortModel != null and sortModel.size() > 0">
+                <trim prefix="ORDER BY" suffixOverrides=",">
+                    <foreach collection="sortModel" item="s" separator=",">
+                        <choose>
+                            <when test='s.colId == "EVNT_DTM"'>EVNT_DTM</when>
+                            <when test='s.colId == "ORG_NAME"'>ORG_NAME</when>
+                            <when test='s.colId == "USER_NAME"'>USER_NAME</when>
+                            <when test='s.colId == "USER_ID"'>USER_ID</when>
+                            <when test='s.colId == "AUTH_NM"'>AUTH_NM</when>
+                            <when test='s.colId == "IP_ADDR"'>IP_ADDR</when>
+                            <when test='s.colId == "MENU_NAME"'>MENU_NAME</when>
+                            <when test='s.colId == "SEARCH_ACT"'>SEARCH_ACT</when>
+                        </choose>
+                        <choose>
+                            <when test='s.sort == "asc"'>ASC</when>
+                            <otherwise>DESC</otherwise>
+                        </choose>
+                    </foreach>
+                </trim>
+            </when>
+            <otherwise>
+               ORDER BY EVNT_DTM DESC
+               ,TSWL.USER_ID ASC
+            </otherwise>
+        </choose>
+		LIMIT #{pageSize} OFFSET #{startIndex}
+    </select>
+	
+	<select id="selectStatisticsListTotalCount" resultType="int" parameterType="map">
+        SELECT
+			COUNT(*)
+		FROM
+			(
+            SELECT
+                1
+            FROM
+                ADMP_USER_LOG LOG
+            WHERE
+                MENU_ID IS NOT NULL
+                <if test='dateType == "hour"'>
+                    AND DATE_FORMAT(LOG.EVNT_DTM, '%Y%m%d%H') <![CDATA[>=]]> #{startDate}
+                    AND DATE_FORMAT(LOG.EVNT_DTM, '%Y%m%d%H') <![CDATA[<]]> #{endDate}
+                </if>
+
+                <if test='dateType == "day"'>
+                    AND DATE_FORMAT(LOG.EVNT_DTM, '%Y%m%d') <![CDATA[>=]]> #{startDate}
+                    AND DATE_FORMAT(LOG.EVNT_DTM, '%Y%m%d') <![CDATA[<=]]> #{endDate}
+                </if>
+
+                <if test='dateType == "month"'>
+                    AND DATE_FORMAT(LOG.EVNT_DTM, '%Y%m') <![CDATA[>=]]> #{startDate}
+                    AND DATE_FORMAT(LOG.EVNT_DTM, '%Y%m') <![CDATA[<=]]> #{endDate}
+                </if>
+                <if test='searchType == "userId" and searchValue != ""'>
+                    AND USER_ID LIKE CONCAT('%',#{searchValue},'%')
+                </if>
+                <if test='searchType == "menuName" and searchValue != ""'>
+                    AND MENU_NAME LIKE CONCAT('%',#{searchValue},'%')
+                </if>
+            GROUP BY
+                <if test='dateType == "hour"'>
+                    DATE_FORMAT(LOG.EVNT_DTM, '%Y-%m-%d %H')
+                </if>
+                <if test='dateType == "day"'>
+                    DATE_FORMAT(LOG.EVNT_DTM, '%Y-%m-%d')
+                </if>
+                <if test='dateType == "month"'>
+                    DATE_FORMAT(LOG.EVNT_DTM, '%Y-%m')
+                </if>
+                <if test='chkUser == true'>
+                    ,USER_ID
+                </if>
+                <if test='chkMenu == true'>
+                    ,LOG.MENU_NAME
+                </if>
+                <if test='chkIp == true'>
+                    ,IP_ADDR
+                </if>
+        ) T1
+    </select>
+
+    <select id="selectStatisticsList" resultType="CamelCaseMap" parameterType="map">
+        SELECT
+			<if test='dateType == "hour"'>
+                DATE_FORMAT(LOG.EVNT_DTM, '%Y-%m-%d %H') AS EVNT_DTM,
+            </if>
+            <if test='dateType == "day"'>
+                DATE_FORMAT(LOG.EVNT_DTM, '%Y-%m-%d') AS EVNT_DTM,
+            </if>
+            <if test='dateType == "month"'>
+                DATE_FORMAT(LOG.EVNT_DTM, '%Y-%m') AS EVNT_DTM,
+            </if>
+
+            <choose>
+                <when test='chkUser == true'>
+                    IFNULL(CONCAT(LOG.USER_ID, '(', USER.USER_NAME, ')'), '-') AS USER_ID_NAME,
+                </when>
+                <otherwise>
+                    '-' AS USER_ID_NAME,
+                </otherwise>
+            </choose>
+		    <choose>
+		    	<when test='chkMenu == true'>
+		    		LOG.MENU_NAME,
+		    	</when>
+		    	<otherwise>
+		    		'-' AS MENU_NAME,
+		    	</otherwise>
+		    </choose>
+		    <choose>
+		    	<when test='chkIp == true'>
+		    		LOG.IP_ADDR,
+		    	</when>
+		    	<otherwise>
+		    		'-' AS IP,
+		    	</otherwise>
+		    </choose>
+		    COUNT(*) AS CNT
+		FROM
+			ADMP_USER AS USER
+			LEFT OUTER JOIN ADMP_USER_LOG AS LOG
+			ON USER.USER_ID = LOG.USER_ID
+		WHERE
+			LOG.MENU_ID IS NOT NULL
+			<if test='dateType == "hour"'>
+                AND DATE_FORMAT(LOG.EVNT_DTM, '%Y%m%d%H') <![CDATA[>=]]> #{startDate}
+                AND DATE_FORMAT(LOG.EVNT_DTM, '%Y%m%d%H') <![CDATA[<]]> #{endDate}
+            </if>
+
+            <if test='dateType == "day"'>
+                AND DATE_FORMAT(LOG.EVNT_DTM, '%Y%m%d') <![CDATA[>=]]> #{startDate}
+                AND DATE_FORMAT(LOG.EVNT_DTM, '%Y%m%d') <![CDATA[<=]]> #{endDate}
+            </if>
+
+            <if test='dateType == "month"'>
+                AND DATE_FORMAT(LOG.EVNT_DTM, '%Y%m') <![CDATA[>=]]> #{startDate}
+                AND DATE_FORMAT(LOG.EVNT_DTM, '%Y%m') <![CDATA[<=]]> #{endDate}
+            </if>
+			<if test='searchType == "userId" and searchValue != ""'>
+				AND USER.USER_ID LIKE CONCAT('%',#{searchValue},'%')
+			</if>
+			<if test='searchType == "menuName" and searchValue != ""'>
+				AND MENU_NAME LIKE CONCAT('%',#{searchValue},'%')
+			</if>
+		GROUP BY
+			<if test='dateType == "hour"'>
+                DATE_FORMAT(LOG.EVNT_DTM, '%Y-%m-%d %H')
+            </if>
+            <if test='dateType == "day"'>
+                DATE_FORMAT(LOG.EVNT_DTM, '%Y-%m-%d')
+            </if>
+            <if test='dateType == "month"'>
+                DATE_FORMAT(LOG.EVNT_DTM, '%Y-%m')
+            </if>
+			<if test='chkUser == true'>
+				,LOG.USER_ID
+			</if>
+			<if test='chkMenu == true'>
+				,LOG.MENU_NAME
+			</if>
+			<if test='chkIp == true'>
+				,LOG.IP_ADDR
+			</if>
+		<choose>
+            <when test="sortModel != null and sortModel.size() > 0">
+                <trim prefix="ORDER BY" suffixOverrides=",">
+                    <foreach collection="sortModel" item="s" separator=",">
+                        <choose>
+                            <when test='s.colId == "EVNT_DTM"'>EVNT_DTM</when>
+                            <when test='s.colId == "USER_ID_NAME"'>USER_ID_NAME</when>
+                            <when test='s.colId == "MENU_NAME"'>MENU_NAME</when>
+                            <when test='s.colId == "IP_ADDR"'>IP_ADDR</when>
+                            <when test='s.colId == "CNT"'>CNT</when>
+                        </choose>
+                        <choose>
+                            <when test='s.sort == "asc"'>ASC</when>
+                            <otherwise>DESC</otherwise>
+                        </choose>
+                    </foreach>
+                </trim>
+            </when>
+            <otherwise>
+                ORDER BY CNT DESC
+                <if test='dateType == "hour"'>
+                   , DATE_FORMAT(LOG.EVNT_DTM, '%Y-%m-%d %H') DESC
+                </if>
+                <if test='dateType == "day"'>
+                   , DATE_FORMAT(LOG.EVNT_DTM, '%Y-%m-%d') DESC
+                </if>
+                <if test='dateType == "month"'>
+                   , DATE_FORMAT(LOG.EVNT_DTM, '%Y-%m') DESC
+                </if>
+            </otherwise>
+        </choose>
+        LIMIT #{pageSize} OFFSET #{startIndex}
+    </select>
+
+    <select id="selectAccountMgmtListTotalCount" resultType="int" parameterType="map">
+        SELECT
+			COUNT(*)
+		FROM
+			ADMP_USER
+		WHERE
+			1 = 1
+			<if test='userLevel != null and userLevel != ""'>
+				AND TACS_AUTH = #{userLevel}
+			</if>
+			<if test='searchOrgNm != null and searchOrgNm != ""'>
+				AND ORG_NAME LIKE CONCAT('%',#{searchOrgNm},'%')
+			</if>
+			<choose>
+				<when test='searchType == "id" and searchValue != ""'>
+					AND USER_ID LIKE CONCAT('%',#{searchValue},'%')
+				</when>
+				<when test='searchType == "name" and searchValue != ""'>
+					AND USER_NAME LIKE CONCAT('%',#{searchValue},'%')
+				</when>
+			</choose>
+			<choose>
+				<when test='passYn == "Y"'>
+                    AND DATEDIFF(NOW(), LAST_LOGGIN_TIME) <![CDATA[<]]> 90
+                </when>
+                <when test='passYn == "N"'>
+                    AND DATEDIFF(NOW(), LAST_LOGGIN_TIME) <![CDATA[>]]> 90
+                </when>
+			</choose>
+    </select>
+
+    <select id="selectAccountMgmtList" resultType="CamelCaseMap" parameterType="map">
+        SELECT
+			au.USER_ID
+			, au.USER_NAME
+			, DATE_FORMAT(au.FRST_LOGIN_DTM, '%Y-%m-%d %H:%i:%s') AS FRST_LOGIN_DTM
+			, au.LAST_UPD_DTM
+			, au.LOGGIN_CNT
+			, DATE_FORMAT(au.LAST_LOGGIN_TIME, '%Y-%m-%d %H:%i:%s') AS LAST_LOGGIN_TIME
+			, au.LAST_UPD_ID
+			, au.ORG_ID
+			, au.ORG_NAME
+			, au.TACS_AUTH
+			, au.LOGIN_FAIL_CNT
+            , DATEDIFF(NOW(), au.LAST_LOGGIN_TIME) AS PASS_DAY
+            , CASE 
+                WHEN au.LAST_LOGGIN_TIME IS NULL THEN NULL
+                ELSE CONCAT(DATEDIFF(NOW(), au.LAST_LOGGIN_TIME), '일')
+            END AS PASS_DAY_UI
+            , CASE
+                WHEN DATEDIFF(NOW(), au.LAST_LOGGIN_TIME) <![CDATA[<]]> 90 THEN '활성화'
+                ELSE '비활성화'
+            END AS PASS_YN
+            , roll.CD_VALUE AS AUTH_NM
+		FROM
+			ADMP_USER au
+            LEFT OUTER JOIN 
+		            (SELECT
+                        c.CD_ID,
+                        c.CD_VALUE
+                    FROM CODE c
+                    JOIN CODE_GROUP cg
+                        ON c.CD_GRP_ID = cg.CD_GRP_ID
+                    WHERE cg.GRP_NM = 'ROLL_ID'
+                    AND c.USE_YN = 'Y') roll
+		            ON au.TACS_AUTH = roll.CD_ID
+		WHERE 1 = 1
+		<if test='userLevel != null and userLevel != ""'>
+            AND au.TACS_AUTH = #{userLevel}
+        </if>
+        <if test='searchOrgNm != null and searchOrgNm != ""'>
+            AND au.ORG_NAME LIKE CONCAT('%',#{searchOrgNm},'%')
+        </if>
+        <choose>
+            <when test='searchType == "id" and searchValue != ""'>
+                AND au.USER_ID LIKE CONCAT('%',#{searchValue},'%')
+            </when>
+            <when test='searchType == "name" and searchValue != ""'>
+                AND au.USER_NAME LIKE CONCAT('%',#{searchValue},'%')
+            </when>
+        </choose>
+        <choose>
+            <when test='passYn == "Y"'>
+                AND DATEDIFF(NOW(), au.LAST_LOGGIN_TIME) <![CDATA[<]]> 90
+            </when>
+            <when test='passYn == "N"'>
+                AND DATEDIFF(NOW(), au.LAST_LOGGIN_TIME) <![CDATA[>]]> 90
+            </when>
+        </choose>
+        <choose>
+            <when test="sortModel != null and sortModel.size() > 0">
+                <trim prefix="ORDER BY" suffixOverrides=",">
+                    <foreach collection="sortModel" item="s" separator=",">
+                        <choose>
+                            <when test='s.colId == "AUTH_NM"'>AUTH_NM</when>
+                            <when test='s.colId == "ORG_NAME"'>ORG_NAME</when>
+                            <when test='s.colId == "USER_ID"'>USER_ID</when>
+                            <when test='s.colId == "USER_NAME"'>USER_NAME</when>
+                            <when test='s.colId == "FRST_LOGIN_DTM"'>FRST_LOGIN_DTM</when>
+                            <when test='s.colId == "LAST_LOGGIN_TIME"'>LAST_LOGGIN_TIME</when>
+                            <when test='s.colId == "PASS_DAY_UI"'>PASS_DAY_UI</when>
+                            <when test='s.colId == "PASS_YN"'>PASS_YN</when>
+                        </choose>
+                        <choose>
+                            <when test='s.sort == "asc"'>ASC</when>
+                            <otherwise>DESC</otherwise>
+                        </choose>
+                    </foreach>
+                </trim>
+            </when>
+            <otherwise>
+                ORDER BY au.TACS_AUTH ASC
+            </otherwise>
+        </choose>
+        <if test="!isExcelDownload">
+		    LIMIT #{pageSize} OFFSET #{startIndex}
+        </if>
+    </select>
+
+    <update id="initLoginFailCnt" parameterType="map">
+        UPDATE
+			ADMP_USER
+		SET
+			LOGIN_FAIL_CNT = 0
+		WHERE
+			USER_ID = #{userId}
+    </update>
+
+    <delete id="deleteAccount" parameterType="map">
+		DELETE
+		FROM
+			ADMP_USER
+		WHERE
+			USER_ID = #{userId}
+	</delete>
+
+    <update id="updateAccount" parameterType="map">
+        UPDATE
+            ADMP_USER
+        SET TACS_AUTH = #{tacsAuth}
+        WHERE USER_ID = #{userId}
+    </update>
+
+    <select id="selectAuthMgmtList" resultType="CamelCaseMap" parameterType="map">
+        SELECT *
+        FROM ADMP_MENU
+		WHERE 1 = 1
+		AND USE_YN = 'Y'
+		<if test='menuName != null and menuName != ""'>
+			AND MENU_NAME LIKE CONCAT('%',#{menuName},'%')
+		</if>
+		<if test='authLevel != null and authLevel != "" and authLevel != "99"'>
+			AND MENU_AUTH = #{authLevel}
+		</if>
+		ORDER BY CAST(SUBSTRING(PARENT_ID, 2) AS UNSIGNED), CAST(SUBSTRING(MENU_ID, 2) AS UNSIGNED), SORT_ORDER
+    </select>
+
+    <update id="updateMenuAuth" parameterType="map">
+        UPDATE ADMP_MENU
+        SET MENU_AUTH = #{menuAuth}
+        WHERE MENU_ID = #{menuId}
+    </update>
+	
+</mapper>

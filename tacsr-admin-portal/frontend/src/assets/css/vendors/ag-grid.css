@@ -1,0 +1,475 @@
+/**
+ ****************************
+ * Generic Styles
+ ****************************
+*/
+
+.ag-grid {
+  color: initial;
+  --ag-icon-font-code-asc: none;
+  --ag-icon-font-code-desc: none;
+}
+
+.ag-theme-alpine {
+  --ag-header-column-resize-handle-color: #bbcbe4 !important;
+}
+
+.ag-grid .ag-root {
+  /* border: 0; */
+  border: 1px solid #bbcbe4;
+  border-radius: 0.25rem;
+}
+
+.ag-grid .ag-row {
+  border-bottom: 1px solid var(--border-basic);
+  background-color: #fff;
+}
+
+.ag-grid .ag-row-hover {
+  background-color: #ecf4ff;
+}
+
+.ag-grid .ag-row-selected {
+  background-color: #ecf4ff;
+}
+
+.ag-grid .ag-row-selected.ag-row-hover,
+.ag-grid:not(.ag-grid-not-hover) .ag-row:active {
+  background-color: #ecf4ff;
+}
+
+.ag-grid .ag-cell {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  min-width: 0;
+  height: 100%;
+  padding: 0 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ag-cell-value {
+  user-select: text;
+}
+
+.ag-grid .ag-cell > span {
+  display: table-cell;
+  overflow: hidden;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+  font-size: 14px;
+  color: #29385f;
+}
+
+.ag-grid .ag-cell.mu-item-group > span {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.ag-grid .ag-cell.text-right,
+.ag-grid .ag-cell.justify-content-end,
+.ag-grid .text-right .ag-header-cell-label {
+  justify-content: flex-end;
+}
+
+.ag-grid .ag-cell.text-center,
+.ag-grid .ag-cell.justify-content-start,
+.ag-grid .text-center .ag-header-cell-label {
+  justify-content: center;
+}
+
+.ag-grid .ag-cell.justify-content-between > span {
+  justify-content: space-between;
+}
+
+.ag-grid .ag-cell.justify-content-around > span {
+  justify-content: space-around;
+}
+
+.ag-grid .ag-selection-checkbox .ag-checkbox {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.ag-grid .ag-selection-checkbox + .ag-cell-value,
+.ag-grid .ag-checkbox:not(.ag-hidden) + .ag-cell-label-container {
+  padding-left: 10px;
+}
+
+.ag-grid .ag-header {
+  border-bottom: 0;
+  /* background-color: var(--bg-dark); */
+  /* box-shadow: inset 0 -1px 0 0 var(--border-basic); */
+  background-color: #fff;
+  box-shadow: inset 0 -1px 0 0 #bbcbe4;
+}
+
+.ag-grid .ag-header-cell {
+  padding: 0 0.75rem;
+}
+
+.ag-grid .ag-header-cell-label {
+  padding: 0;
+  font-weight: 500;
+}
+
+.ag-grid .ag-header-cell-label:only-child {
+  flex: none;
+  width: 100%;
+}
+
+.ag-grid .ag-header-cell-label .ag-header-cell-text {
+  font-size: 14px;
+  color: #7d8dab;
+}
+
+/* .ag-grid .ag-header-cell-label .ag-header-icon {
+  width: 0.75rem;
+  margin-left: 0.625rem;
+}
+
+.ag-grid .ag-header-cell-label .ag-header-icon .ag-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+  background-size: cover;
+}
+
+.ag-grid .ag-header-cell-label .ag-header-icon .ag-icon-asc {
+  background-image: url("../../images/ico/ico-arrow-triangle.svg");
+  transform: rotate(-90deg);
+}
+
+.ag-grid .ag-header-cell-label .ag-header-icon .ag-icon-desc {
+  background-image: url("../../images/ico/ico-arrow-triangle.svg");
+  transform: rotate(90deg);
+} */
+
+.ag-grid .ag-header-cell-label .ag-sort-indicator-container {
+  width: 0.75rem;
+  margin-left: 0.625rem;
+}
+
+.ag-grid .ag-header-cell-label .ag-sort-indicator-container .ag-icon {
+  width: 0.75rem;
+  height: 0.75rem;
+  background-size: cover;
+}
+
+.ag-grid .ag-header-cell-label .ag-sort-indicator-container .ag-icon-asc {
+  background-image: url("../../images/ico/ico-arrow-triangle.svg");
+  transform: rotate(-90deg);
+}
+
+.ag-grid .ag-header-cell-label .ag-sort-indicator-container .ag-icon-desc {
+  background-image: url("../../images/ico/ico-arrow-triangle.svg");
+  transform: rotate(90deg);
+}
+
+.ag-grid .agcell-image {
+  display: inline-block;
+  width: 100px;
+  height: 100px;
+}
+
+.ag-grid .agcell-image img {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+}
+
+.ag-grid .agcell-normal span {
+  white-space: normal;
+  line-height: 1.5;
+}
+
+.ag-grid .agcell-normal .ag-header-cell-text {
+  white-space: normal;
+  line-height: 1.2;
+  word-break: break-word;
+}
+
+.ag-root-wrapper,
+.ag-root-wrapper-body {
+  height: 100%;
+}
+
+.ag-selection-checkbox {
+  line-height: 0;
+}
+
+.ag-checkbox-input-wrapper {
+  position: relative;
+  width: 1rem;
+  height: 1rem;
+}
+
+.ag-checkbox-input-wrapper .ag-input-field-input {
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.ag-checkbox-input-wrapper:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 2px;
+  border: 1px solid var(--element-border-color);
+  background-color: #fff;
+  pointer-events: none;
+}
+
+.ag-checkbox-input-wrapper:hover::before {
+  border-color: var(--primary);
+}
+
+.ag-checkbox-input-wrapper:after {
+  content: "" !important;
+  opacity: 0;
+  position: absolute;
+  top: 0.1rem !important;
+  color: transparent !important;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  mask-image: url("../../../assets/images/ico/ico-check-sm.svg");
+  mask-repeat: no-repeat;
+  mask-position: 0 center;
+  background-color: #fff;
+  pointer-events: none;
+}
+
+.ag-checkbox-input-wrapper.ag-checked:before {
+  border-color: var(--primary);
+  background-color: var(--primary);
+}
+
+.ag-checkbox-input-wrapper.ag-checked:after {
+  opacity: 1;
+}
+
+.ag-checkbox-input-wrapper.ag-indeterminate:after {
+  opacity: 0;
+  top: 7px;
+  left: 0.25rem;
+  width: 0.5rem;
+  height: 2px;
+  background: #000;
+}
+
+/* 그리드나 여러곳에 쓰이는 공통 이미지 */
+.cell-image {
+  display: inline-block;
+  width: 100px;
+  height: 100px;
+  line-height: 0;
+}
+
+.cell-image img {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+}
+
+/* 그리드에 스크롤이 필요없는 경우 */
+.ag-center-cols-viewport {
+  overflow-x: hidden;
+  background-color: #fff;
+}
+
+.ag-cols-scroll-none .ag-center-cols-viewport,
+.ag-cols-scroll-none .ag-body-horizontal-scroll-viewport {
+  overflow-x: hidden;
+}
+
+.ag-cols-scroll-none .ag-center-cols-viewport::-webkit-scrollbar,
+.ag-cols-scroll-none .ag-body-horizontal-scroll,
+.ag-cols-scroll-none .ag-body-horizontal-scroll-container {
+  width: 0 !important;
+  height: 0 !important;
+  min-height: 0 !important;
+}
+
+/* 그리드 중앙정렬 center class 추가*/
+.ag-header-cell.center .ag-header-group-cell-label,
+.ag-header-cell.center .ag-header-cell-label {
+  justify-content: center;
+}
+
+.ag-grid .ag-cell.center {
+  justify-content: center;
+}
+
+.ag-grid .ag-cell.right {
+  justify-content: right;
+}
+
+.ag-grid .ag-cell .mu-btn + .mu-btn {
+  margin-left: 0.625rem;
+}
+
+/* 그리드 row depth */
+.ag-grid [class^="depth"] {
+  position: relative;
+}
+
+.ag-grid [class^="depth"]:before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -18px;
+  width: 12px;
+  height: 10px;
+  border-left: 1px solid #9a9a9a;
+  border-bottom: 1px solid #9a9a9a;
+  border-radius: 0 0 0 4px;
+}
+
+.ag-grid .depth-1 {
+  margin-left: 0;
+}
+
+.ag-grid .depth-2 {
+  margin-left: 30px;
+}
+
+.ag-grid .depth-3 {
+  margin-left: 60px;
+}
+
+.ag-grid .depth-4 {
+  margin-left: 90px;
+}
+
+.ag-grid .depth-5 {
+  margin-left: 120px;
+}
+
+/* theme-alpine */
+
+.ag-theme-alpine {
+  height: 100% !important;
+  font-family: "Pretendard", "Malgun Gothic", "apple sd gothic neo", Arial,
+    sans-serif !important;
+}
+.ag-theme-alpine .ag-root-wrapper {
+  border-top: 1px solid var(--dark) !important;
+  border-bottom: 1px solid var(--border-basic) !important;
+  border-left: none !important;
+  border-right: none !important;
+}
+
+.ag-theme-alpine .ag-header {
+  background-color: #eaeff8 !important;
+  border-bottom: 1px solid var(--border-basic) !important;
+}
+
+.ag-theme-alpine .ag-header-row {
+  color: var(--info) !important;
+  font-weight: 500 !important;
+  font-size: 14px !important;
+}
+
+.ag-theme-alpine .ag-header-cell-comp-wrapper > div {
+  width: 100%;
+}
+
+.ag-theme-alpine .ag-center-cols-container {
+  min-width: 100% !important;
+}
+
+.ag-theme-alpine .ag-row {
+  color: var(--dark) !important;
+  min-height: 45px !important;
+}
+
+.ag-theme-alpine .ag-row-odd {
+  background-color: #fcfdff !important;
+}
+
+.ag-theme-alpine .ag-row-hover {
+  background-color: #ecf4ff !important;
+  border-bottom: 1px solid #96c2ff !important;
+}
+
+.ag-theme-alpine .ag-cell-focus,
+.ag-theme-alpine .ag-focus-managed {
+  outline: none !important;
+  border: 1px solid transparent !important;
+}
+
+.ag-theme-alpine .ag-cell {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 1rem;
+  -webkit-gap: 1rem;
+}
+
+/* 
+필터창이 그리드 덮는 이슈
+높이값을 0 을 주거나
+position - absolute 로 변경
+*/
+.ag-theme-alpine .ag-popup {
+  /* height: 0 !important; */
+  position: absolute;
+}
+
+.ag-theme-alpine .ag-menu {
+  background-color: #fff !important;
+  border: none !important;
+  border-radius: 0.625rem;
+  box-shadow: 0 10px 30px 0 rgba(0, 0, 0, 0.3) !important;
+  padding: 1.5rem 0 0 0;
+  overflow: hidden;
+}
+
+/* 
+체크박스 + row click + row highlighing 이벤트 충돌 이슈
+cell click 이벤트에서 highlight-row 클래스 추가 
+*/
+
+.ag-theme-alpine .ag-row-selected::before {
+  display: none !important;
+  content: none !important;
+}
+
+.ag-theme-alpine .highlight-row {
+  background-color: #ecf4ff !important;
+  border-bottom: 1px solid #96c2ff !important;
+}
+
+.ag-checkbox-input-wrapper:active,
+.ag-checkbox-input-wrapper:focus,
+.ag-checkbox-input-wrapper:focus-within,
+.ag-checkbox-input:active {
+  box-shadow: none !important;
+}
+
+/* 세로 스크롤 생길 때 스크롤 영역만큼 가로 스크롤 생기는 이슈 */
+/* .ag-body-vertical-scroll {
+  position: absolute !important;
+  right: 0;
+} */
+
+.grid-indent {
+  position: relative;
+  display: block;
+  padding-left: 2rem;
+  background-image: url("../../images/ico/ico-indent.svg");
+  background-repeat: no-repeat;
+  background-position: 6px 11px;
+}
+
+.ag-grid-link:hover {
+  text-decoration: underline;
+}

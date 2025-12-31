@@ -1,0 +1,520 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.skt.tacs.mapper.WorkListMapper">
+
+	<select id="selectWorkInfoByWorkIds" resultType="CamelCaseMap" parameterType="list">
+		SELECT
+			WORK_ID
+			,DATE_FORMAT(FRST_REG_DTM, '%Y-%m-%d %H:%i:%s') AS FRST_REG_DTM
+			,FRST_REG_ID
+			,DATE_FORMAT(WORK_EVNT_DTM, '%Y-%m-%d %H:%i:%s') AS WORK_EVNT_DTM
+			,EMS_EXP_STAT_CD
+		FROM TANGO_WORK_INFO
+		WHERE WORK_ID IN
+		<foreach item="id" index="index" collection="list" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+	</select>
+
+	<select id="selectTacsStatisticList" resultType="CamelCaseMap" parameterType="map">
+		SELECT
+			CASE
+				WHEN EMS_GRP IS NULL THEN 'TOTAL'
+				ELSE EMS_GRP
+			END AS STAT_CD,
+			SUM(IF(DMN_GRP = 'ACCESS', CNT, 0)) AS "ACCESS",
+			SUM(IF(DMN_GRP = 'CORE', CNT, 0)) AS "CORE",
+			SUM(IF(DMN_GRP = 'ETC', CNT, 0)) AS "ETC",
+			SUM(CNT) AS TOTAL
+		FROM
+			(
+			SELECT
+				CASE
+					WHEN EMS_EXP_STAT_CD IN ('13') THEN 'Y'
+					WHEN EMS_EXP_STAT_CD IN ('11','12','21','22','23','24','25') THEN 'N'
+					ELSE 'W'
+				END AS EMS_GRP,
+				CASE
+					WHEN DMN_DIV_CD = '100000' THEN 'ACCESS'
+					WHEN DMN_DIV_CD IN ('200000','300000') THEN 'CORE'
+					ELSE 'ETC'
+				END AS DMN_GRP,
+				COUNT(*) as CNT
+			FROM
+				TANGO_WORK_INFO
+			WHERE 1=1
+			<if test='searchDateType == "workEvntDtm"'>
+				AND DATE_FORMAT(WORK_EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[>=]]> #{startDate} 
+				AND DATE_FORMAT(WORK_EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[<]]> #{endDate}
+			</if>
+			<if test='searchDateType == "workStaDate"'>
+				AND DATE_FORMAT(WORK_STA_DATE, '%Y%m%d%H%i%s') <![CDATA[>=]]> #{startDate}
+				AND DATE_FORMAT(WORK_STA_DATE, '%Y%m%d%H%i%s') <![CDATA[<]]> #{endDate}
+			</if>
+			group by
+				EMS_GRP,
+				DMN_GRP
+		) x
+		group by
+			EMS_GRP with rollup
+	</select>
+
+    <select id="selectTacsHistoryListTotalCount" parameterType="map" resultType="int">
+		SELECT 	COUNT(WORK_ID)
+		FROM	TANGO_WORK_INFO
+    	WHERE 1=1
+		<if test='searchDateType == "workEvntDtm"'>
+			AND DATE_FORMAT(WORK_EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[>=]]> #{startDate} 
+			AND DATE_FORMAT(WORK_EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[<]]> #{endDate}
+		</if>
+		<if test='searchDateType == "workStaDate"'>
+			AND DATE_FORMAT(WORK_STA_DATE, '%Y%m%d%H%i%s') <![CDATA[>=]]> #{startDate}
+			AND DATE_FORMAT(WORK_STA_DATE, '%Y%m%d%H%i%s') <![CDATA[<]]> #{endDate}
+		</if>
+		<if test='searchEmsExpStatCds != null and searchEmsExpStatCds.size() > 0'>
+			 AND EMS_EXP_STAT_CD IN
+			<foreach collection="searchEmsExpStatCds" item="s" open="(" separator="," close=")">
+				#{s}
+			</foreach>
+		</if>
+		<if test='searchDomainCd != null and searchDomainCd != ""'>
+		<choose>
+			<when test="searchDomainCd == '101'">
+				AND	(DMN_DIV_CD = '101' OR DMN_DIV_CD = '100000')
+			</when>
+			<when test="searchDomainCd == '102'">
+				AND	(DMN_DIV_CD = '102' OR DMN_DIV_CD = '400000' OR DMN_DIV_CD = '610000')
+			</when>
+			<when test="searchDomainCd == '104'">
+				AND	(DMN_DIV_CD = '104' OR DMN_DIV_CD = '500000')
+			</when>
+			<when test="searchDomainCd == '105'">
+				AND	(DMN_DIV_CD = '105' OR DMN_DIV_CD = '200000' OR DMN_DIV_CD = '300000')
+			</when>
+			<when test="searchDomainCd == '107'">
+				AND	(DMN_DIV_CD = '107' OR DMN_DIV_CD = '700000')
+			</when>
+			<when test="searchDomainCd == '110'">
+				AND	(DMN_DIV_CD = '110' OR DMN_DIV_CD = '600000')
+			</when>
+			<otherwise>AND DMN_DIV_CD = #{searchDomainCd}</otherwise>
+		</choose>
+		</if>
+		<if test='searchWorkId != null and searchWorkId != ""'>
+		AND WORK_ID LIKE CONCAT('%',#{searchWorkId},'%')
+		</if>
+		<if test='searchWorkNm != null and searchWorkNm != ""'>
+		AND WORK_NM LIKE CONCAT('%',#{searchWorkNm},'%')
+		</if>
+	</select>
+	 
+	<select id="selectTacsHistoryList" parameterType="map" resultType="CamelCaseMap">
+		WITH code_data AS (
+			SELECT
+				c.CD_ID,
+				c.CD_VALUE,
+				cg.GRP_NM
+			FROM CODE c
+			JOIN CODE_GROUP cg
+				ON c.CD_GRP_ID = cg.CD_GRP_ID
+			WHERE c.USE_YN = 'Y'
+		)
+		SELECT
+			IDX
+			, work.WORK_ID
+			, work.WORK_TYP_CD
+			, work.DMN_DIV_CD
+			, work.WORK_EVNT_DTM
+			, work.CMD_WORK_TYP_CD
+			, DATE_FORMAT(work.WORK_EVNT_DTM, '%Y-%m-%d %H:%i:%s') AS WORK_EVNT_DTM_UI
+			, work.WORK_NM
+			, work.WORK_STA_DATE
+			, DATE_FORMAT(work.WORK_STA_DATE, '%Y-%m-%d %H:%i:%s') AS WORK_STA_DATE_UI
+			, work.WORK_END_DATE
+			, DATE_FORMAT(work.WORK_END_DATE, '%Y-%m-%d %H:%i:%s') AS WORK_END_DATE_UI
+			, work.RSK_CMD_INCL_YN
+			, work.WORK_PROG_STAT_CD
+			, work.TANGO_LAST_CHG_DATE
+			, DATE_FORMAT(work.TANGO_LAST_CHG_DATE, '%Y-%m-%d %H:%i:%s') AS TANGO_LAST_CHG_DATE_UI
+			, work.VENDOR
+			, work.API_CALN_SVR_DIV_CD
+			, work.CMD_CTRL_TYP_CD
+			, work.EMS_EXP_STAT_CD
+			, emsExpStat.CD_VALUE AS EMS_EXP_STAT_NM
+			, work.DELETE_YN
+			, IFNULL(scategory.CD_VALUE, ncategory.CD_VALUE) as WORK_TYP_NM
+			, domain.CD_VALUE as DMN_DIV_NM
+			, matchTyp.CD_VALUE as CMD_CTRL_TYP_NM
+			, workSts.CD_VALUE as WORK_PROG_STAT_NM
+			, vendorNm.CD_VALUE as VENDOR_NM
+			, cmdWorkTyp.CD_VALUE as CMD_WORK_TYP_NM
+		FROM 	TANGO_WORK_INFO work
+				LEFT OUTER JOIN code_data scategory
+					ON work.WORK_TYP_CD = scategory.CD_ID
+					AND scategory.GRP_NM = 'S_CATEGORY'
+				LEFT OUTER JOIN code_data ncategory
+					ON work.WORK_TYP_CD = ncategory.CD_ID
+					AND ncategory.GRP_NM = 'N_CATEGORY'
+				LEFT OUTER JOIN code_data domain
+					ON work.DMN_DIV_CD = domain.CD_ID
+					AND domain.GRP_NM = 'DMN_DIV_CD'
+				LEFT OUTER JOIN code_data matchTyp
+					ON work.CMD_CTRL_TYP_CD = matchTyp.CD_ID
+					AND matchTyp.GRP_NM = 'CMD_CTRL_TYP_CD'
+				LEFT OUTER JOIN code_data workSts
+					ON work.WORK_PROG_STAT_CD = workSts.CD_ID
+					AND workSts.GRP_NM = 'WORK_PROG_STAT_CD'
+				LEFT OUTER JOIN code_data vendorNm
+					ON work.VENDOR = vendorNm.CD_ID
+					AND vendorNm.GRP_NM = 'VENDOR'
+				LEFT OUTER JOIN code_data cmdWorkTyp
+		            ON work.CMD_WORK_TYP_CD = cmdWorkTyp.CD_ID
+		            AND cmdWorkTyp.GRP_NM = 'CMD_WORK_TYP_CD'
+				LEFT OUTER JOIN code_data emsExpStat 
+				    ON work.EMS_EXP_STAT_CD = emsExpStat.CD_ID
+				    AND emsExpStat.GRP_NM = 'EMS_EXP_STAT_CD'
+		WHERE	1=1
+		<if test='searchDateType == "workEvntDtm"'>
+			AND DATE_FORMAT(WORK_EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[>=]]> #{startDate} 
+			AND DATE_FORMAT(WORK_EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[<]]> #{endDate}
+		</if>
+		<if test='searchDateType == "workStaDate"'>
+			AND DATE_FORMAT(WORK_STA_DATE, '%Y%m%d%H%i%s') <![CDATA[>=]]> #{startDate}
+			AND DATE_FORMAT(WORK_STA_DATE, '%Y%m%d%H%i%s') <![CDATA[<]]> #{endDate}
+		</if>
+		<if test='searchEmsExpStatCds != null and searchEmsExpStatCds.size() > 0'>
+			 AND EMS_EXP_STAT_CD IN
+			<foreach collection="searchEmsExpStatCds" item="s" open="(" separator="," close=")">
+				#{s}
+			</foreach>
+		</if>
+		<if test='searchDomainCd != null and searchDomainCd != ""'>
+		<choose>
+			<when test="searchDomainCd == '101'">
+				AND	(DMN_DIV_CD = '101' OR DMN_DIV_CD = '100000')
+			</when>
+			<when test="searchDomainCd == '102'">
+				AND	(DMN_DIV_CD = '102' OR DMN_DIV_CD = '400000' OR DMN_DIV_CD = '610000')
+			</when>
+			<when test="searchDomainCd == '104'">
+				AND	(DMN_DIV_CD = '104' OR DMN_DIV_CD = '500000')
+			</when>
+			<when test="searchDomainCd == '105'">
+				AND	(DMN_DIV_CD = '105' OR DMN_DIV_CD = '200000' OR DMN_DIV_CD = '300000')
+			</when>
+			<when test="searchDomainCd == '107'">
+				AND	(DMN_DIV_CD = '107' OR DMN_DIV_CD = '700000')
+			</when>
+			<when test="searchDomainCd == '110'">
+				AND	(DMN_DIV_CD = '110' OR DMN_DIV_CD = '600000')
+			</when>
+			<otherwise>AND DMN_DIV_CD = #{searchDomainCd}</otherwise>
+		</choose>
+		</if>
+		<if test='searchWorkId != null and searchWorkId != ""'>
+		AND WORK_ID LIKE CONCAT('%',#{searchWorkId},'%')
+		</if>
+		<if test='searchWorkNm != null and searchWorkNm != ""'>
+		AND WORK_NM LIKE CONCAT('%',#{searchWorkNm},'%')
+		</if>
+		<choose>
+			<when test="sortModel != null and sortModel.size() > 0">
+				<trim prefix="ORDER BY" suffixOverrides=",">
+					<foreach collection="sortModel" item="s" separator=",">
+						<choose>
+							<when test='s.colId == "DMN_DIV_NM"'>DMN_DIV_NM</when>
+							<when test='s.colId == "WORK_ID"'>WORK_ID</when>
+							<when test='s.colId == "WORK_TYP_NM"'>WORK_TYP_NM</when>
+							<when test='s.colId == "WORK_NM"'>WORK_NM</when>
+							<when test='s.colId == "WORK_PROG_STAT_NM"'>WORK_PROG_STAT_NM</when>
+							<when test='s.colId == "EMS_EXP_STAT_NM"'>EMS_EXP_STAT_NM</when>
+							<when test='s.colId == "DELETE_YN"'>DELETE_YN</when>
+							<when test='s.colId == "WORK_EVNT_DTM_UI"'>WORK_EVNT_DTM_UI</when>
+							<when test='s.colId == "WORK_STA_DATE_UI"'>WORK_STA_DATE_UI</when>
+							<when test='s.colId == "WORK_END_DATE_UI"'>WORK_END_DATE_UI</when>
+						</choose>
+						<choose>
+							<when test='s.sort == "asc"'>ASC</when>
+							<otherwise>DESC</otherwise>
+						</choose>
+					</foreach>
+				</trim>
+			</when>
+			<otherwise>
+				ORDER BY WORK_STA_DATE DESC
+			</otherwise>
+		</choose>
+		<if test="!isExcelDownload">
+			LIMIT #{pageSize} OFFSET #{startIndex}
+		</if>
+	</select>
+
+	<select id="selectTacsHistoryExcelList" parameterType="map" resultType="CamelCaseMap">
+		WITH code_data AS (
+			SELECT
+				c.CD_ID,
+				c.CD_VALUE,
+				cg.GRP_NM
+			FROM CODE c
+			JOIN CODE_GROUP cg
+				ON c.CD_GRP_ID = cg.CD_GRP_ID
+			WHERE c.USE_YN = 'Y'
+		)
+		SELECT
+			work.IDX,
+			work.WORK_ID,
+			work.WORK_TYP_CD,
+			work.DMN_DIV_CD,
+			work.WORK_EVNT_DTM,
+			DATE_FORMAT(work.WORK_EVNT_DTM, '%Y-%m-%d %H:%i:%s') AS WORK_EVNT_DTM_UI,
+			work.WORK_NM,
+			work.WORK_STA_DATE,
+			DATE_FORMAT(work.WORK_STA_DATE, '%Y-%m-%d %H:%i:%s') AS WORK_STA_DATE_UI,
+			work.WORK_END_DATE,
+			DATE_FORMAT(work.WORK_END_DATE, '%Y-%m-%d %H:%i:%s') AS WORK_END_DATE_UI,
+			work.RSK_CMD_INCL_YN,
+			work.WORK_PROG_STAT_CD,
+			work.TANGO_LAST_CHG_DATE,
+			DATE_FORMAT(work.TANGO_LAST_CHG_DATE, '%Y-%m-%d %H:%i:%s') AS TANGO_LAST_CHG_DATE_UI,
+			work.VENDOR AS WORK_VENDOR,
+			work.API_CALN_SVR_DIV_CD,
+			work.CMD_CTRL_TYP_CD,
+			work.EMS_EXP_STAT_CD,
+			emsExpStat.CD_VALUE AS EMS_EXP_STAT_NM,
+			work.DELETE_YN,
+			IFNULL(scategory.CD_VALUE, ncategory.CD_VALUE) as WORK_TYP_NM,
+			domain.CD_VALUE AS DMN_DIV_NM,
+			matchTyp.CD_VALUE AS CMD_CTRL_TYP_NM,
+			workSts.CD_VALUE AS WORK_PROG_STAT_NM,
+			vendorNm.CD_VALUE AS WORK_VENDOR_NM,
+			eqp.EQP_ID,
+			eqp.EQP_NM,
+			eqp.SVR_IP,
+			eqp.ENB_ID,
+			eqp.VENDOR,
+			vendorNmEqp.CD_VALUE AS VENDOR_NM,
+			eqp.CMD_WORK_TYP_CD,
+			eqp.CMD_TYP_CD,
+			cmdTypEqp.CD_VALUE AS CMD_TYP_NM,
+			cmdWorkTypEqp.CD_VALUE AS CMD_WORK_TYP_NM,
+			eqp.EXP_VALID_YN,
+			eqp.EMS_NM,
+			eqp.EMS_IP,
+			eqp.EXP_EMS_NM,
+			eqp.EXP_EMS_IP,
+			eqp.EXP_SUCC_YN,
+			DATE_FORMAT(eqp.EXP_DTM, '%Y-%m-%d %H:%i:%s') AS EXP_DTM
+		FROM TANGO_WORK_INFO work
+		LEFT JOIN TANGO_WORK_EQP_INFO eqp
+			ON work.WORK_ID = eqp.WORK_ID
+		AND work.IDX = eqp.IDX
+		LEFT JOIN code_data scategory
+			ON work.WORK_TYP_CD = scategory.CD_ID AND scategory.GRP_NM = 'S_CATEGORY'
+		LEFT JOIN code_data ncategory
+			ON work.WORK_TYP_CD = ncategory.CD_ID AND ncategory.GRP_NM = 'N_CATEGORY'
+		LEFT JOIN code_data domain
+			ON work.DMN_DIV_CD = domain.CD_ID AND domain.GRP_NM = 'DMN_DIV_CD'
+		LEFT JOIN code_data matchTyp
+			ON work.CMD_CTRL_TYP_CD = matchTyp.CD_ID AND matchTyp.GRP_NM = 'CMD_CTRL_TYP_CD'
+		LEFT JOIN code_data workSts
+			ON work.WORK_PROG_STAT_CD = workSts.CD_ID AND workSts.GRP_NM = 'WORK_PROG_STAT_CD'
+		LEFT JOIN code_data vendorNm
+			ON work.VENDOR = vendorNm.CD_ID AND vendorNm.GRP_NM = 'VENDOR'
+		LEFT JOIN code_data cmdTyp
+			ON work.CMD_TYP_CD = cmdTyp.CD_ID AND cmdTyp.GRP_NM = 'CMD_TYP_CD'
+		LEFT JOIN code_data emsExpStat
+			ON work.EMS_EXP_STAT_CD = emsExpStat.CD_ID AND emsExpStat.GRP_NM = 'EMS_EXP_STAT_CD'
+		LEFT JOIN code_data vendorNmEqp
+			ON eqp.VENDOR = vendorNmEqp.CD_ID AND vendorNmEqp.GRP_NM = 'VENDOR'
+		LEFT JOIN code_data cmdTypEqp
+			ON eqp.CMD_TYP_CD = cmdTypEqp.CD_ID AND cmdTypEqp.GRP_NM = 'CMD_TYP_CD'
+		LEFT JOIN code_data cmdWorkTypEqp
+			ON eqp.CMD_WORK_TYP_CD = cmdWorkTypEqp.CD_ID AND cmdWorkTypEqp.GRP_NM = 'CMD_WORK_TYP_CD'
+		WHERE 1=1
+		<if test='searchDateType == "workEvntDtm"'>
+			AND DATE_FORMAT(work.WORK_EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[>=]]> #{startDate} 
+			AND DATE_FORMAT(work.WORK_EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[<]]> #{endDate}
+		</if>
+		<if test='searchDateType == "workStaDate"'>
+			AND DATE_FORMAT(work.WORK_STA_DATE, '%Y%m%d%H%i%s') <![CDATA[>=]]> #{startDate}
+			AND DATE_FORMAT(work.WORK_STA_DATE, '%Y%m%d%H%i%s') <![CDATA[<]]> #{endDate}
+		</if>
+		<if test='searchEmsExpStatCds != null and searchEmsExpStatCds.size() > 0'>
+			AND work.EMS_EXP_STAT_CD IN
+			<foreach collection="searchEmsExpStatCds" item="s" open="(" separator="," close=")">
+				#{s}
+			</foreach>
+		</if>
+		<if test='searchDomainCd != null and searchDomainCd != ""'>
+			<choose>
+				<when test="searchDomainCd == '101'">
+					AND (work.DMN_DIV_CD = '101' OR work.DMN_DIV_CD = '100000')
+				</when>
+				<when test="searchDomainCd == '102'">
+					AND (work.DMN_DIV_CD = '102' OR work.DMN_DIV_CD = '400000' OR work.DMN_DIV_CD = '610000')
+				</when>
+				<when test="searchDomainCd == '104'">
+					AND (work.DMN_DIV_CD = '104' OR work.DMN_DIV_CD = '500000')
+				</when>
+				<when test="searchDomainCd == '105'">
+					AND (work.DMN_DIV_CD = '105' OR work.DMN_DIV_CD = '200000' OR work.DMN_DIV_CD = '300000')
+				</when>
+				<when test="searchDomainCd == '107'">
+					AND (work.DMN_DIV_CD = '107' OR work.DMN_DIV_CD = '700000')
+				</when>
+				<when test="searchDomainCd == '110'">
+					AND (work.DMN_DIV_CD = '110' OR work.DMN_DIV_CD = '600000')
+				</when>
+				<otherwise>AND work.DMN_DIV_CD = #{searchDomainCd}</otherwise>
+			</choose>
+		</if>
+		<if test='searchWorkId != null and searchWorkId != ""'>
+			AND work.WORK_ID LIKE CONCAT('%', #{searchWorkId}, '%')
+		</if>
+		<if test='searchWorkNm != null and searchWorkNm != ""'>
+			AND work.WORK_NM LIKE CONCAT('%', #{searchWorkNm}, '%')
+		</if>
+		<choose>
+			<when test="sortModel != null and sortModel.size() > 0">
+				<trim prefix="ORDER BY" suffixOverrides=",">
+					<foreach collection="sortModel" item="s" separator=",">
+						<choose>
+							<when test='s.colId == "DMN_DIV_NM"'>DMN_DIV_NM</when>
+							<when test='s.colId == "WORK_ID"'>WORK_ID</when>
+							<when test='s.colId == "WORK_TYP_NM"'>WORK_TYP_NM</when>
+							<when test='s.colId == "WORK_NM"'>WORK_NM</when>
+							<when test='s.colId == "WORK_PROG_STAT_NM"'>WORK_PROG_STAT_NM</when>
+							<when test='s.colId == "EMS_EXP_STAT_NM"'>EMS_EXP_STAT_NM</when>
+							<when test='s.colId == "DELETE_YN"'>DELETE_YN</when>
+							<when test='s.colId == "WORK_EVNT_DTM_UI"'>WORK_EVNT_DTM_UI</when>
+							<when test='s.colId == "WORK_STA_DATE_UI"'>WORK_STA_DATE_UI</when>
+							<when test='s.colId == "WORK_END_DATE_UI"'>WORK_END_DATE_UI</when>
+						</choose>
+						<choose>
+							<when test='s.sort == "asc"'>ASC</when>
+							<otherwise>DESC</otherwise>
+						</choose>
+					</foreach>
+				</trim>
+			</when>
+			<otherwise>
+				ORDER BY work.WORK_STA_DATE DESC
+			</otherwise>
+		</choose>
+	</select>
+
+  	<select id="selectTacsHistoryEqpList" parameterType="map" resultType="CamelCaseMap">
+		WITH code_data AS (
+			SELECT
+				c.CD_ID,
+				c.CD_VALUE,
+				cg.GRP_NM
+			FROM CODE c
+			JOIN CODE_GROUP cg
+				ON c.CD_GRP_ID = cg.CD_GRP_ID
+			WHERE c.USE_YN = 'Y'
+		)
+		SELECT	eqp.IDX
+				, eqp.WORK_STA_DATE
+				, eqp.WORK_ID
+				, eqp.EQP_NM
+				, eqp.EQP_ID
+				, eqp.SVR_IP
+				, eqp.SVR_CNNT_ACNTG_ID
+				, eqp.ROOT_ACNTG_USE_YN
+				, eqp.APRVR_ID
+				, eqp.WORK_REGRT_ID
+				, eqp.OPRR_ID
+				, eqp.SECURE_GW_OPRR_ID
+				, eqp.ADD_USER_ACNTG_ID
+				, eqp.SCRIPT_INFO
+				, eqp.CMD_INFO
+				, eqp.EMS_IP
+				, eqp.EMS_ID
+				, eqp.EMS_NM
+				, eqp.VENDOR
+				, eqp.CMD_WORK_TYP_CD
+				, eqp.TANGO_EQP_ID
+				, eqp.ENB_ID
+				, eqp.EXP_EMS_NM
+				, eqp.EXP_EMS_IP
+				, eqp.EXP_SUCC_YN
+				, eqp.EXP_VALID_YN
+				, DATE_FORMAT(eqp.EXP_DTM, '%Y-%m-%d %H:%i:%s') AS EXP_DTM
+				, cmdTyp.CD_VALUE as CMD_TYP_NM
+				, cmdWorkTyp.CD_VALUE as CMD_WORK_TYP_NM
+				, vendorNm.CD_VALUE as VENDOR_NM
+		FROM 	TANGO_WORK_EQP_INFO eqp
+				LEFT OUTER JOIN code_data cmdTyp
+					ON eqp.CMD_TYP_CD  = cmdTyp.CD_ID
+					AND cmdTyp.GRP_NM = 'CMD_TYP_CD'
+	            LEFT OUTER JOIN code_data cmdWorkTyp
+					ON eqp.CMD_WORK_TYP_CD  = cmdWorkTyp.CD_ID
+					AND cmdWorkTyp.GRP_NM = 'CMD_WORK_TYP_CD'
+	            LEFT OUTER JOIN code_data vendorNm
+					ON eqp.VENDOR  = vendorNm.CD_ID
+					AND vendorNm.GRP_NM = 'VENDOR'
+		WHERE	1=1
+		<choose>
+			<when test="isExcelDownload">
+				AND eqp.IDX IN 
+				<foreach item="oneWorkId" collection="workIdList" open="(" close=")" separator=",">
+					#{oneWorkId}
+				</foreach>
+			</when>
+			<otherwise>
+				AND eqp.WORK_STA_DATE = STR_TO_DATE(#{workStaDate}, '%Y%m%d%H%i%s')
+				AND eqp.WORK_ID = #{workId}		
+				AND eqp.IDX = #{idx}
+			</otherwise>
+		</choose>
+		<choose>
+			<when test="sortModel != null and sortModel.size() > 0">
+				<trim prefix="ORDER BY" suffixOverrides=",">
+					<foreach collection="sortModel" item="s" separator=",">
+						<choose>
+							<when test='s.colId == "EMS_NM"'>EMS_NM</when>
+							<when test='s.colId == "EMS_IP"'>EMS_IP</when>
+							<when test='s.colId == "EQP_ID"'>EQP_ID</when>
+							<when test='s.colId == "EQP_NM"'>EQP_NM</when>
+							<when test='s.colId == "SVR_IP"'>SVR_IP</when>
+							<when test='s.colId == "ENB_ID"'>ENB_ID</when>
+							<when test='s.colId == "VENDOR_NM"'>VENDOR_NM</when>
+							<when test='s.colId == "CMD_WORK_TYP_NM"'>CMD_WORK_TYP_NM</when>
+							<when test='s.colId == "CMD_TYP_NM"'>CMD_TYP_NM</when>
+							<when test='s.colId == "EXP_VALID_YN"'>EXP_VALID_YN</when>
+							<when test='s.colId == "EXP_EMS_NM"'>EXP_EMS_NM</when>
+							<when test='s.colId == "EXP_SUCC_YN"'>EXP_SUCC_YN</when>
+							<when test='s.colId == "EXP_DTM"'>EXP_DTM</when>
+						</choose>
+						<choose>
+							<when test='s.sort == "asc"'>ASC</when>
+							<otherwise>DESC</otherwise>
+						</choose>
+					</foreach>
+				</trim>
+			</when>
+			<otherwise>
+				ORDER BY cmdTyp.CD_VALUE, vendorNm.CD_VALUE
+			</otherwise>
+		</choose>
+	</select>
+
+  	<select id="selectMqLog" parameterType="map" resultType="CamelCaseMap">
+		SELECT
+			IDX
+			, WORK_ID
+			, DATE_FORMAT(WORK_STA_DATE, '%Y-%m-%d %H:%i:%s') AS WORK_STA_DATE
+			, WORK_STAT_CD
+			, QUEUE_NM
+			, QUEUE_MSG
+			, EXP_EMS_IP
+			, DATE_FORMAT(EVNT_DTM, '%Y-%m-%d %H:%i:%s') AS EVNT_DTM
+		FROM 
+			MQ_PUB_MSG
+		WHERE 1=1
+		AND IDX = #{idx} AND EXP_EMS_IP = #{sysIp}
+	</select>
+
+</mapper>

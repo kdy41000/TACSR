@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.skt.tacs.mapper.SystemMapper">	
+	<select id="selectSystemTotalCount" resultType="int" parameterType="map">
+		SELECT
+			COUNT(*)
+		FROM LINK_EQP le
+        LEFT OUTER JOIN EMS_MQ_CONF emc
+            ON le.REP_IP_ADDR = emc.EMS_IP
+        WHERE le.EQP_TYP_CD = 'EMS'
+        <if test='searchMtsoId != null and searchMtsoId != ""'>
+            AND le.MTSO_ID = #{searchMtsoId}
+        </if>
+        <if test='searchEqpClId != null and searchEqpClId != ""'>
+            AND le.EQP_CL_ID = #{searchEqpClId}
+        </if>
+        <if test='searchEqpInfo != null and searchEqpInfo != ""'>
+            AND (UPPER(le.EQP_NM) LIKE CONCAT('%', UPPER(#{searchEqpInfo}), '%')
+                OR UPPER(le.REP_IP_ADDR) LIKE CONCAT('%', UPPER(#{searchEqpInfo}), '%')
+            )
+        </if>
+        <if test='searchConnYn != null and searchConnYn != ""'>
+            AND emc.CONN_YN = #{searchConnYn}
+        </if>
+        <if test='searchExpFuncUseYn != null and searchExpFuncUseYn != ""'>
+            AND IFNULL(emc.EXP_FUNC_USE_YN, 'N') = #{searchExpFuncUseYn}
+        </if>
+	</select>
+
+    <select id="selectSystemList" resultType="CamelCaseMap" parameterType="map">
+        SELECT
+            le.EQP_ID
+            , le.EQP_TYP_CD
+            , le.EQP_NM
+            , le.EQP_EMS_NM
+            , le.EQP_SCL_ID
+            , le.SRVC_NET_CD
+            , le.MNFT_BP_ID
+            , le.SPLY_BP_ID
+            , cd.CD_VALUE AS SPLY_BP_NM
+            , le.REP_IP_ADDR
+            , le.EMS_EQP_ID
+            , le.EQP_CL_ID
+            , le.EQP_CL_NM
+            , le.MTSO_ID
+            , le.MTSO_NM
+            , emc.WORK_MQ_NM
+            , emc.REAL_MQ_NM
+            , DATE_FORMAT(emc.FIRST_CONN_DTM, '%Y-%m-%d %H:%i') AS FIRST_CONN_DTM
+            , DATE_FORMAT(emc.LAST_CONN_DTM, '%Y-%m-%d %H:%i') AS LAST_CONN_DTM
+            , IFNULL(emc.CONN_YN , 'N') AS CONN_YN
+            , IFNULL(emc.EXP_FUNC_USE_YN, 'N') AS EXP_FUNC_USE_YN
+            , (
+                SELECT JSON_ARRAYAGG(
+                    JSON_OBJECT(
+                        'apiKey', ek.API_KEY,
+                        'ttlExpDtm', DATE_FORMAT(ek.TTL_EXP_DTM, '%Y-%m-%d %H:%i:%s')
+                    )
+                )
+                FROM EMS_API_KEY ek
+                WHERE ek.EQP_ID = le.EQP_ID
+                AND ek.DEL_YN = 'N'
+            ) AS API_KEYS
+        FROM LINK_EQP le
+        LEFT OUTER JOIN EMS_MQ_CONF emc
+            ON le.EQP_ID = emc.EQP_ID 
+        LEFT OUTER JOIN CODE cd
+            ON le.SPLY_BP_ID = cd.CD_ID 
+            AND cd.CD_GRP_ID = (SELECT CD_GRP_ID FROM CODE_GROUP WHERE GRP_NM = 'VENDOR' LIMIT 1)
+        WHERE le.EQP_TYP_CD = 'EMS'
+        <if test='searchMtsoId != null and searchMtsoId != ""'>
+            AND le.MTSO_ID = #{searchMtsoId}
+        </if>
+        <if test='searchEqpClId != null and searchEqpClId != ""'>
+            AND le.EQP_CL_ID = #{searchEqpClId}
+        </if>
+        <if test='searchEqpInfo != null and searchEqpInfo != ""'>
+            AND (UPPER(le.EQP_NM) LIKE CONCAT('%', UPPER(#{searchEqpInfo}), '%')
+                OR UPPER(le.EQP_EMS_NM) LIKE CONCAT('%', UPPER(#{searchEqpInfo}), '%')
+                OR UPPER(le.REP_IP_ADDR) LIKE CONCAT('%', UPPER(#{searchEqpInfo}), '%')
+            )
+        </if>
+        <if test='searchConnYn != null and searchConnYn != ""'>
+            AND IFNULL(emc.CONN_YN, 'N')= #{searchConnYn}
+        </if>
+        <if test='searchExpFuncUseYn != null and searchExpFuncUseYn != ""'>
+            AND IFNULL(emc.EXP_FUNC_USE_YN, 'N') = #{searchExpFuncUseYn}
+        </if>
+		<choose>
+            <when test="sortModel != null and sortModel.size() > 0">
+                <trim prefix="ORDER BY" suffixOverrides=",">
+                    <foreach collection="sortModel" item="s" separator=",">
+                        <choose>
+                            <when test='s.colId == "MTSO_NM"'>MTSO_NM</when>
+                            <when test='s.colId == "SPLY_BP_NM"'>SPLY_BP_NM</when>
+                            <when test='s.colId == "EQP_CL_NM"'>EQP_CL_NM</when>
+                            <when test='s.colId == "EQP_ID"'>EQP_ID</when>
+                            <when test='s.colId == "EQP_NM"'>EQP_NM</when>
+                            <when test='s.colId == "EQP_EMS_NM"'>EQP_EMS_NM</when>
+                            <when test='s.colId == "REP_IP_ADDR"'>REP_IP_ADDR</when>
+                            <when test='s.colId == "FIRST_CONN_DTM"'>FIRST_CONN_DTM</when>
+                            <when test='s.colId == "LAST_CONN_DTM"'>LAST_CONN_DTM</when>
+                            <when test='s.colId == "CONN_YN"'>CONN_YN</when>
+                        </choose>
+                        <choose>
+                            <when test='s.sort == "asc"'>ASC</when>
+                            <otherwise>DESC</otherwise>
+                        </choose>
+                    </foreach>
+                </trim>
+            </when>
+            <otherwise>
+               ORDER BY le.MNFT_BP_ID DESC
+            </otherwise>
+        </choose>
+        <if test="!isExcelDownload">
+		    LIMIT #{pageSize} OFFSET #{startIndex}
+        </if>
+    </select>
+
+    <update id="updateExpFuncUseYn" parameterType="map">
+        UPDATE EMS_MQ_CONF
+           SET EXP_FUNC_USE_YN = #{expFuncUseYn}
+             , LAST_UPD_ID = #{userId}
+             , LAST_UPD_DTM = now()
+         WHERE EQP_ID =#{eqpId}
+    </update>
+
+    <insert id="insertEmsMqConf" parameterType="map">
+        INSERT INTO EMS_MQ_CONF
+            (
+                EQP_ID
+                , EMS_IP
+                , WORK_MQ_NM
+                , REAL_MQ_NM
+                , EXP_FUNC_USE_YN
+                , FRST_REG_ID
+                , FRST_REG_DTM
+                , LAST_UPD_ID
+                , LAST_UPD_DTM
+            )
+        VALUES
+            (
+                #{eqpId}
+                , #{repIpAddr}
+                , #{workMqNm}
+                , #{realMqNm}
+                , 'Y'
+                , #{userId}
+                , now()
+                , #{userId}
+                , now()
+            )
+    </insert>
+
+    <select id="selectEmsMqNm" resultType="CamelCaseMap" parameterType="map">
+        SELECT 
+            WORK_MQ_NM
+            , REAL_MQ_NM
+        FROM EMS_MQ_CONF
+        WHERE EQP_ID = #{eqpId}
+    </select>
+
+    <delete id="deleteEmsMqConf" parameterType="map">
+        DELETE FROM EMS_MQ_CONF
+         WHERE EQP_ID = #{eqpId}
+    </delete>
+
+    <select id="selectSystemHistoryTotalCount" resultType="int" parameterType="map">
+        SELECT
+            COUNT(*)
+        FROM AUDIT_EVNT_LOG
+        WHERE EVNT_TYP_CD = '401'
+        AND LNKG_EQP_IP = #{lnkgEqpIp}
+        AND EVNT_DTM <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i')
+        AND EVNT_DTM <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i')
+    </select>
+
+    <select id="selectSystemHistoryList" resultType="CamelCaseMap" parameterType="map">
+        SELECT
+            EVNT_TYP_CD
+            , DATE_FORMAT(EVNT_DTM, '%Y-%m-%d %H:%i:%s') AS EVNT_DTM
+            , LNKG_EQP_IP
+            , ETC_ITEM_02
+        FROM AUDIT_EVNT_LOG
+        WHERE EVNT_TYP_CD = '401'
+        AND LNKG_EQP_IP = #{lnkgEqpIp}
+        AND EVNT_DTM <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i')
+        AND EVNT_DTM <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i')
+        ORDER BY EVNT_DTM DESC
+		LIMIT #{pageSize} OFFSET #{startIndex}
+    </select>
+</mapper>

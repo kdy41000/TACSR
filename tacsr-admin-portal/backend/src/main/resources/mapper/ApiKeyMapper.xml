@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.skt.tacs.mapper.ApiKeyMapper">	
+    <sql id="queryCond">
+		<if test='!searchDateAll'>
+			AND eak.TTL_EXP_DTM <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i')
+        	AND eak.TTL_EXP_DTM <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i')
+		</if>
+        <if test='searchEqpEmsNm != null and searchEqpEmsNm != ""'>
+            AND UPPER(le.EQP_EMS_NM) LIKE CONCAT('%', UPPER(#{searchEqpEmsNm}), '%') 
+        </if>
+        <if test='searchEmsIp != null and searchEmsIp != ""'>
+            AND le.REP_IP_ADDR LIKE CONCAT('%', #{searchEmsIp}, '%')
+        </if>
+        <if test='searchActiveYn != null and searchActiveYn != ""'>
+            AND eak.ACTIVE_YN = #{searchActiveYn}
+        </if>
+		<if test='searchDelYn != null and searchDelYn != ""'>
+            AND eak.DEL_YN = #{searchDelYn}
+        </if>
+		<if test='eqpId != null and eqpId != ""'>
+            AND eak.EQP_ID = #{eqpId}
+        </if>
+    </sql>
+
+    <select id="selectApiKeyTotalCount" resultType="int" parameterType="map">
+		SELECT
+			COUNT(*)
+		FROM EMS_API_KEY eak
+		LEFT OUTER JOIN LINK_EQP le
+			ON eak.EQP_ID = le.EQP_Id
+		WHERE 1 = 1
+        <include refid="queryCond"/>
+	</select>
+
+    <select id="selectApiKeyList" resultType="CamelCaseMap" parameterType="map">
+        SELECT
+			eak.MGR_ID
+			, eak.EQP_ID
+			, le.EQP_EMS_NM
+			, le.REP_IP_ADDR AS EMS_IP
+			, eak.API_KEY
+			, DATE_FORMAT(eak.TTL_EXP_DTM, '%Y-%m-%d %H:%i:%s') AS TTL_EXP_DTM
+			, DATE_FORMAT(eak.LAST_USE_DTM, '%Y-%m-%d %H:%i:%s') AS LAST_USE_DTM
+			, DATE_FORMAT(eak.FRST_REG_DTM, '%Y-%m-%d %H:%i:%s') AS FRST_REG_DTM
+			, eak.ACTIVE_YN
+			, eak.DEL_YN
+		FROM EMS_API_KEY eak
+		LEFT OUTER JOIN LINK_EQP le
+			ON eak.EQP_ID = le.EQP_Id
+		WHERE 1 = 1
+		<include refid="queryCond"/>
+		<choose>
+			<when test="sortModel != null and sortModel.size() > 0">
+				<trim prefix="ORDER BY" suffixOverrides=",">
+					<foreach collection="sortModel" item="s" separator=",">
+						<choose>
+                            <when test='s.colId == "EQP_EMS_NM"'>EQP_EMS_NM</when>
+                            <when test='s.colId == "EMS_IP"'>EMS_IP</when>
+                            <when test='s.colId == "LAST_USE_DTM"'>LAST_USE_DTM</when>
+                            <when test='s.colId == "DEL_YN"'>DEL_YN</when>
+                        </choose>
+                        <choose>
+                            <when test='s.sort == "asc"'>ASC</when>
+                            <otherwise>DESC</otherwise>
+                        </choose>
+					</foreach>
+				</trim>
+			</when>
+			<otherwise>
+				ORDER BY le.EQP_EMS_NM, eak.FRST_REG_DTM
+            </otherwise>
+        </choose>
+        <if test="!isExcelDownload">
+		    LIMIT #{pageSize} OFFSET #{startIndex}
+        </if>
+    </select>
+
+	<select id="selectEqpEmsNmByEmsIp" resultType="CamelCaseMap" parameterType="map" >
+		SELECT
+			EQP_ID
+			, EQP_EMS_NM
+		FROM LINK_EQP
+		WHERE REP_IP_ADDR = #{emsIp}
+	</select>
+
+	<insert id="insertApiKey" parameterType="map">
+		INSERT INTO EMS_API_KEY
+		(
+			EQP_ID
+			, API_KEY
+			, TTL_EXP_DTM
+			, ACTIVE_YN
+			, DEL_YN
+			, LAST_USE_DTM
+			, FRST_REG_ID
+			, FRST_REG_DTM
+			, LAST_UPD_ID
+			, LAST_UPD_DTM
+		)
+		VALUES
+		(
+			#{eqpId}
+			, #{apiKey}
+			, STR_TO_DATE(#{ttlExpDtm}, '%Y%m%d%H%i%s')
+			, #{activeYn}
+			, 'N'
+			, NULL
+			, #{userId}
+			, now()
+			, #{userId}
+			, now()
+		)
+	</insert>
+
+	<update id="updateActiveYn" parameterType="map">
+		UPDATE EMS_API_KEY
+			SET ACTIVE_YN = #{activeYn}
+		    , LAST_UPD_ID = #{userId}
+			, LAST_UPD_DTM = now()
+		WHERE MGR_ID = #{mgrId}
+	</update>
+
+	<update id="updateTtlExpDtm" parameterType="map">
+		UPDATE EMS_API_KEY
+			SET TTL_EXP_DTM = STR_TO_DATE(#{ttlExpDtm}, '%Y%m%d%H%i%s')
+		    , LAST_UPD_ID = #{userId}
+			, LAST_UPD_DTM = now()
+		WHERE MGR_ID = #{mgrId}
+	</update>
+
+	<update id="updateDelYn" parameterType="map">
+		UPDATE EMS_API_KEY
+			SET DEL_YN = 'Y'
+			, ACTIVE_YN = 'N'
+		    , LAST_UPD_ID = #{userId}
+			, LAST_UPD_DTM = now()
+		WHERE MGR_ID = #{mgrId}
+	</update>
+
+</mapper>

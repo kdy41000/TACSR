@@ -1,0 +1,12 @@
+<svg id="icon_arrow_double_right" data-name="icon / arrow / double / right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+    <defs>
+        <style>
+            .cls-2{fill:#14b685}
+        </style>
+    </defs>
+    <path id="Rectangle_131" data-name="Rectangle 131" style="fill:none" d="M0 0h24v24H0z"/>
+    <g id="Group_2665" data-name="Group 2665">
+        <path id="Path_36" data-name="Path 36" class="cls-2" d="M64.272 588.637a1 1 0 0 0 1.408 0l5.97-5.97a1 1 0 0 0 0-1.407l-5.97-5.97a1 1 0 0 0-1.408 1.407l5.266 5.266-5.266 5.266a1 1 0 0 0 0 1.408z" transform="translate(-59.607 -570.156)"/>
+        <path id="Path_37" data-name="Path 37" class="cls-2" d="m77.538 581.964-5.266 5.266a1 1 0 0 0 1.408 1.407l5.97-5.97a1 1 0 0 0 0-1.407l-5.97-5.97a1 1 0 0 0-1.408 1.407z" transform="translate(-59.648 -570.156)"/>
+    </g>
+</svg>

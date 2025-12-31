@@ -1,0 +1,89 @@
+.container {
+  position: relative;
+  display: inline-block;
+  width: 220px;
+  font-size: 14px;
+}
+
+.label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.select {
+  width: 100%;
+  padding: 8px 12px;
+  text-align: left;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 100%;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  z-index: 100;
+}
+
+.filter_box {
+  display: flex;
+  gap: 4px;
+  -webkit-gap: 4px;
+  padding: 8px;
+  border-bottom: 1px solid #eee;
+}
+
+.filter_box input {
+  padding: 4px 6px;
+  font-size: 12px;
+  flex: 1;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.option_list {
+  max-height: 160px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.option:hover {
+  background: #f5f7ff;
+}
+
+.selected {
+  background: #e9f0ff;
+  font-weight: 600;
+}
+
+.no_result {
+  padding: 8px 12px;
+  color: #888;
+  font-style: italic;
+}
+
+.button {
+  padding: 4px 8px; /* 작게 조정 */
+  font-size: 12px;
+  border: none;
+  border-radius: 4px;
+  background-color: #007bff;
+  color: white;
+  cursor: pointer;
+}

@@ -1,0 +1,91 @@
+.mu-selectbox > .v-select {
+  --vs-font-size: 14px;
+  --vs-line-height: 1.5;
+
+  --vs-search-input-placeholder-color: #989898;
+
+  --vs-border-radius: var(--element-border-radius);
+
+  --vs-actions-padding: 3px 0.75rem 0 0;
+  --vs-controls-size: 0.7;
+  --vs-controls-color: #333;
+  --vs-border-color: var(--element-border-color);
+
+  --vs-dropdown-bg: #fff;
+
+  --vs-selected-bg: var(--element-border-color);
+  --vs-selected-color: #333;
+
+  --vs-dropdown-option-padding: 0.5rem 0.75rem;
+  --vs-dropdown-option--active-bg: var(--bg-primary);
+  --vs-dropdown-option--active-color: var(--primary);
+
+  --vs-disabled-bg: #f4f6f8;
+
+  width: 100%;
+}
+
+.mu-selectbox > .v-select .vs__dropdown-toggle {
+  height: var(--element-height);
+  cursor: pointer;
+}
+
+.mu-selectbox > .v-select:not(.vs--disabled):hover .vs__dropdown-toggle {
+  border-color: var(--primary);
+}
+
+.mu-selectbox > .v-select.vs--open .vs__dropdown-toggle {
+  border-radius: var(--element-border-radius) !important;
+  border: 1px solid var(--element-border-color);
+}
+
+.mu-selectbox > .v-select .vs__selected-options {
+  overflow: hidden;
+  min-width: 0;
+  padding: 0 0.5rem;
+  cursor: pointer;
+}
+
+.mu-selectbox > .v-select:not(.vs--disabled):hover .vs__open-indicator {
+  fill: var(--primary);
+}
+
+.mu-selectbox > .v-select .vs__selected {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mu-selectbox > .v-select .vs__dropdown-menu {
+  top: calc(100% + 2px);
+  padding: 5px !important;
+  border-radius: var(--element-border-radius) !important;
+  border: 1px solid var(--element-border-color);
+}
+
+.mu-selectbox > .v-select .vs__dropdown-option {
+  border-radius: 6px;
+}
+
+.mu-selectbox > .v-select .vs--open .vs__open-indicator {
+  --vs-controls-color: var(--primary);
+}
+
+.mu-selectbox > .v-select .vs__clear {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #eef0f3 url("../../images/ico/ico-item-delete_n.svg") center no-repeat;
+  background-size: 10px 10px;
+}
+
+.mu-selectbox > .v-select .vs__clear:hover,
+.mu-selectbox > .v-select .vs__clear:focus {
+  background-color: transparent;
+  background-image: url("../../images/ico/ico-item-delete_o.svg");
+}
+
+.mu-selectbox > .v-select .vs__clear svg {
+  display: none;
+}

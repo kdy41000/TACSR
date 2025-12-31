@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18">
+  <defs>
+    <style>
+      .cls-1, .cls-2, .cls-3 {
+        fill: none;
+      }
+
+      .cls-1 {
+        opacity: 0;
+      }
+
+      .cls-2, .cls-3 {
+        stroke: #14b685;
+        stroke-linecap: round;
+        stroke-width: 1.5px;
+      }
+
+      .cls-2 {
+        stroke-linejoin: round;
+        stroke-miterlimit: 10;
+      }
+    </style>
+  </defs>
+  <g id="ico_print" transform="translate(6 6.64)">
+    <rect id="area" class="cls-1" width="18" height="18" transform="translate(-6 -6.64)"/>
+    <g id="그룹_863" data-name="그룹 863" transform="translate(-7 -5.64)">
+      <path id="패스_4306" data-name="패스 4306" class="cls-2" d="M5,4V1h8V4" transform="translate(0.999)"/>
+      <path id="패스_4307" data-name="패스 4307" class="cls-2" d="M3.727,15H1V7.5A1.437,1.437,0,0,1,2.364,6H14.636A1.437,1.437,0,0,1,16,7.5V15H13.273" transform="translate(1.5 -2)"/>
+      <rect id="사각형_10214" data-name="사각형 10214" class="cls-2" width="8" height="5" transform="translate(6 10.5)"/>
+      <path id="패스_4308" data-name="패스 4308" class="cls-3" d="M5.521-.063h1.5" transform="translate(6.978 7.063)"/>
+    </g>
+  </g>
+</svg>

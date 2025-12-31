@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: red;
+        opacity: 0;
+      }
+
+      .cls-2 {
+        fill: #1e1e1e;
+      }
+    </style>
+  </defs>
+  <g id="ico_arrow_top" transform="translate(-1707 -3656)">
+    <rect id="area" class="cls-1" width="30" height="30" transform="translate(1707 3656)"/>
+    <path id="ico_arrow_top-2" data-name="ico_arrow_top" class="cls-2" d="M-4.465,14.368v-16a1,1,0,0,1,1-1,1,1,0,0,1,1,1v16a1,1,0,0,1-1,1A1,1,0,0,1-4.465,14.368ZM6.9,14.488-.173,7.417a1,1,0,0,1-.018-1.4L-.173,6,6.9-1.068a1,1,0,0,1,1.415,0,1,1,0,0,1,0,1.415L2.991,5.667H17.506a1,1,0,1,1,0,2H2.905l5.407,5.407A1,1,0,0,1,6.9,14.488Z" transform="translate(1728.367 3664.465) rotate(90)"/>
+  </g>
+</svg>

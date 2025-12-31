@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12">
+    <path data-name="사각형 10793" style="fill:none" d="M0 0h12v12H0z"/>
+    <path data-name="패스 18874" d="M1364.436 1223.5h9.6a.937.937 0 0 1 .936.936v5.982a.937.937 0 0 1-.936.936h-9.6a.937.937 0 0 1-.936-.936v-5.982a.937.937 0 0 1 .936-.936zm9.536 1h-9.472v5.854h9.473z" transform="translate(-1363.236 -1219.761)" style="fill:#fff"/>
+    <path data-name="패스 18875" d="M1375.364 1229.1a.5.5 0 0 1-.5-.5v-8.727a.36.36 0 0 0-.106-.257l-.009-.009a.36.36 0 0 0-.257-.106h-2.618a.36.36 0 0 0-.257.106l-.009.009a.36.36 0 0 0-.106.257v8.727a.5.5 0 0 1-1 0v-8.727a1.379 1.379 0 0 1 1.373-1.373h2.618a1.379 1.379 0 0 1 1.373 1.373v8.727a.5.5 0 0 1-.502.5z" transform="translate(-1367.182 -1217.506)" style="fill:#fff"/>
+    <path data-name="사각형 10794" transform="translate(1 4)" style="fill:#fff" d="M0 0h3v7H0z"/>
+    <path data-name="사각형 10795" transform="translate(8 4)" style="fill:#fff" d="M0 0h3v7H0z"/>
+</svg>

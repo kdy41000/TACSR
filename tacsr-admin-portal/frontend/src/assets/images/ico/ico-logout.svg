@@ -1,0 +1,33 @@
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <g clip-path="url(#nwqn93gbla)">
+        <g filter="url(#7he24uth9b)">
+            <path d="M20.107 18.302v-8.2" stroke="#63A5FF" stroke-width="2.2" stroke-linecap="round"/>
+        </g>
+        <g filter="url(#g47xws6i5c)">
+            <path d="M20.074 31.735a10.078 10.078 0 0 1-10.067-10.066 10.019 10.019 0 0 1 1.61-5.457 10.118 10.118 0 0 1 4.173-3.652v2.276a8.035 8.035 0 0 0-3.782 6.833 8.076 8.076 0 0 0 8.067 8.066 8.076 8.076 0 0 0 8.067-8.066 8.119 8.119 0 0 0-3.94-6.929v-2.253a10.1 10.1 0 0 1 5.939 9.182 10.077 10.077 0 0 1-10.067 10.066z" fill="#63A5FF"/>
+        </g>
+    </g>
+    <defs>
+        <filter id="7he24uth9b" x="15.007" y="5.002" width="10.2" height="18.4" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+            <feOffset/>
+            <feGaussianBlur stdDeviation="2"/>
+            <feColorMatrix values="0 0 0 0 0.388235 0 0 0 0 0.647059 0 0 0 0 1 0 0 0 0.8 0"/>
+            <feBlend in2="BackgroundImageFix" result="effect1_dropShadow_0_359"/>
+            <feBlend in="SourceGraphic" in2="effect1_dropShadow_0_359" result="shape"/>
+        </filter>
+        <filter id="g47xws6i5c" x="6.007" y="8.487" width="28.134" height="27.248" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+            <feOffset/>
+            <feGaussianBlur stdDeviation="2"/>
+            <feColorMatrix values="0 0 0 0 0.388235 0 0 0 0 0.647059 0 0 0 0 1 0 0 0 0.8 0"/>
+            <feBlend in2="BackgroundImageFix" result="effect1_dropShadow_0_359"/>
+            <feBlend in="SourceGraphic" in2="effect1_dropShadow_0_359" result="shape"/>
+        </filter>
+        <clipPath id="nwqn93gbla">
+            <path fill="#fff" d="M0 0h40v40H0z"/>
+        </clipPath>
+    </defs>
+</svg>

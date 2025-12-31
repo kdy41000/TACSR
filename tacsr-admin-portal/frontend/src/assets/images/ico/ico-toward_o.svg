@@ -1,0 +1,16 @@
+<svg id="btn_arrow_left" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: red;
+        opacity: 0;
+      }
+
+      .cls-2 {
+        fill: #fff;
+      }
+    </style>
+  </defs>
+  <rect id="area" class="cls-1" width="30" height="30"/>
+  <path id="ico_arrow_left" class="cls-2" d="M6.232,13.3.221,7.292a.75.75,0,0,1,0-1.06l.021-.021L6.232.221a.75.75,0,0,1,1.06,1.061L2.613,5.961H23.756a.75.75,0,0,1,0,1.5H2.511l4.781,4.781A.75.75,0,0,1,6.232,13.3Z" transform="translate(27.3 21.824) rotate(180)"/>
+</svg>

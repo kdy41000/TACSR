@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12">
+  <defs>
+    <style>
+      .cls-1, .cls-2 {
+        fill: none;
+      }
+
+      .cls-2 {
+        stroke: #f35644;
+        stroke-linecap: round;
+        stroke-width: 1.5px;
+      }
+    </style>
+  </defs>
+  <g id="icon_must" transform="translate(-139)">
+    <rect id="area" class="cls-1" width="12" height="12" transform="translate(139)"/>
+    <g id="그룹_834" data-name="그룹 834" transform="translate(142.006 3)">
+      <line id="선_268" data-name="선 268" class="cls-2" y2="6" transform="translate(3.128)"/>
+      <line id="선_269" data-name="선 269" class="cls-2" x2="0.866" y2="6.5" transform="translate(5.891 1.234) rotate(65)"/>
+      <line id="선_270" data-name="선 270" class="cls-2" y1="6.5" x2="0.866" transform="translate(6.257 3.981) rotate(115)"/>
+    </g>
+  </g>
+</svg>

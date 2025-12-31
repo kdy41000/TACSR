@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.skt.tacs.mapper.CommonFunctionMapper">	
+	<select id="selectCodeList" parameterType="map" resultType="CamelCaseMap">
+		SELECT
+			c.CD_GRP_ID,
+			c.CD_ID,
+			c.CD_VALUE,
+			c.CD_DESC
+		FROM CODE c
+		JOIN CODE_GROUP cg
+			ON c.CD_GRP_ID = cg.CD_GRP_ID
+		WHERE cg.GRP_NM = #{codeGroup}
+		AND c.USE_YN = 'Y'
+		ORDER BY c.VIEW_SEQ, c.CD_ID
+	</select>
+</mapper>

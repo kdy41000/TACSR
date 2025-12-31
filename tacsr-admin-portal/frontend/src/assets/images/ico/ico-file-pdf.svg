@@ -1,0 +1,32 @@
+<svg id="ico_file_pdf" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: red;
+        opacity: 0;
+      }
+
+      .cls-2 {
+        fill: #de302a;
+      }
+
+      .cls-3, .cls-4 {
+        fill: #fff;
+      }
+
+      .cls-3 {
+        opacity: 0.4;
+      }
+    </style>
+  </defs>
+  <rect id="area" class="cls-1" width="24" height="24"/>
+  <g id="그룹_1008" data-name="그룹 1008" transform="translate(0 -1)">
+    <path id="패스_4445" data-name="패스 4445" class="cls-2" d="M3,0h9.2L20,7.8V21a3,3,0,0,1-3,3H3a3,3,0,0,1-3-3V3A3,3,0,0,1,3,0Z" transform="translate(3 1)"/>
+    <path id="패스_4446" data-name="패스 4446" class="cls-3" d="M21.5,7.8H17.414A3.714,3.714,0,0,1,13.7,4.085V0Z" transform="translate(1.502 1)"/>
+  </g>
+  <g id="그룹_1009" data-name="그룹 1009" transform="translate(0 -1)">
+    <path id="패스_4447" data-name="패스 4447" class="cls-4" d="M18.146,29.8a1.741,1.741,0,0,1-.514,1.346,2.071,2.071,0,0,1-1.46.475h-.395v1.725H14.372v-5.2h1.8a2.2,2.2,0,0,1,1.479.43A1.538,1.538,0,0,1,18.146,29.8Zm-2.369.676h.256a.7.7,0,0,0,.5-.179.645.645,0,0,0,.187-.49q0-.526-.583-.526h-.363v1.2Z" transform="translate(-8 -13)"/>
+    <path id="패스_4448" data-name="패스 4448" class="cls-4" d="M25.736,30.637a2.684,2.684,0,0,1-.717,2.006,2.748,2.748,0,0,1-2.014.7H21.322v-5.2h1.8a2.714,2.714,0,0,1,1.933.64A2.415,2.415,0,0,1,25.736,30.637Zm-1.458.05A1.653,1.653,0,0,0,24,29.626a1.044,1.044,0,0,0-.859-.345h-.409v2.912h.313a1.134,1.134,0,0,0,.939-.372A1.79,1.79,0,0,0,24.278,30.686Z" transform="translate(-10.121 -13)"/>
+    <path id="패스_4449" data-name="패스 4449" class="cls-4" d="M30.778,33.347H29.395v-5.2h3.073v1.127H30.779v.993h1.558v1.127H30.779v1.953Z" transform="translate(-12.584 -13)"/>
+  </g>
+</svg>

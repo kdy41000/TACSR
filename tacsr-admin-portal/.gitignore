@@ -1,0 +1,78 @@
+# ========================
+# Frontend (React / Node)
+# ========================
+frontend/logs/
+frontend/*.log
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+frontend/lerna-debug.log*
+
+frontend/node_modules/
+frontend/node/
+frontend/dist/
+frontend/dist-ssr/
+frontend/*.local
+
+frontend/.vscode/*
+!frontend/.vscode/extensions.json
+frontend/.idea/
+frontend/.DS_Store
+frontend/*.suo
+frontend/*.ntvs*
+frontend/*.njsproj
+frontend/*.sln
+frontend/*.sw?
+
+frontend/.env
+frontend/.env.loc
+frontend/.env.dev
+frontend/.env.stg
+frontend/.env.prd
+frontend/.env.pub
+frontend/.env.prod
+# ========================
+# Backend (Spring Boot / Java)
+# ========================
+backend/src/main/resources/application.yml
+backend/src/main/resources/application-loc.yml
+backend/src/main/resources/application-dev.yml
+backend/src/main/resources/application-stg.yml
+backend/src/main/resources/application-prd.yml
+backend/.mvn/wrapper
+
+backend/HELP.md
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+!backend/**/src/main/**/target/
+!backend/**/src/test/**/target/
+
+backend/.apt_generated/
+backend/.classpath
+backend/.factorypath
+backend/.project
+backend/.settings/
+backend/.springBeans
+backend/.sts4-cache/
+
+backend/.idea/
+backend/*.iws
+backend/*.iml
+backend/*.ipr
+
+backend/nbproject/private/
+backend/nbbuild/
+backend/dist/
+backend/nbdist/
+backend/.nb-gradle/
+backend/build/
+!backend/**/src/main/**/build/
+!backend/**/src/test/**/build/
+
+# ========================
+# OS / Editor
+# ========================
+.vscode/
+.idea/
+.DS_Store

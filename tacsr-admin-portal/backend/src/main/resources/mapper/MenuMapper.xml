@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.skt.tacs.mapper.MenuMapper">
+    
+    <insert id="insertWebLog" parameterType="map">
+		INSERT INTO ADMP_USER_LOG
+        (
+            EVNT_DTM
+            , USER_ID
+            , MENU_ID
+            , MENU_NAME
+            <if test="actionType != null and actionType != ''">
+                , SEARCH_ACT
+            </if>
+            <if test="searchValue != null and searchValue != ''">
+                , SEARCH_KEYWORD
+            </if>
+            , IP_ADDR
+        )
+        VALUES
+        (
+            NOW()
+            , #{userId}
+            , #{menuId}
+            , #{menuName}
+            <if test="actionType != null and actionType != ''">
+                , #{actionType}
+            </if>
+            <if test="searchValue != null and searchValue != ''">
+                , #{searchValue}
+            </if>
+            , #{ip}
+        )
+	</insert>
+
+    <select id="selectAllMenus" resultType="Menus">
+        SELECT *
+        FROM ADMP_MENU
+        WHERE USE_YN = 'Y'
+        <if test="auth != null">
+            AND MENU_AUTH &gt;= #{auth}
+        </if>
+        ORDER BY CAST(SUBSTRING(PARENT_ID, 2) AS UNSIGNED), CAST(SUBSTRING(MENU_ID, 2) AS UNSIGNED), SORT_ORDER
+    </select>
+
+</mapper>

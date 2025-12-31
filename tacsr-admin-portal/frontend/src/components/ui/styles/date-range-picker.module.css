@@ -1,0 +1,28 @@
+.container {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  -webkit-gap: 16px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  -webkit-gap: 12px;
+}
+
+.radio_group {
+  display: flex;
+}
+
+.date_pickers {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  -webkit-gap: 8px;
+}
+
+.tilde {
+  margin: 0 4px;
+}

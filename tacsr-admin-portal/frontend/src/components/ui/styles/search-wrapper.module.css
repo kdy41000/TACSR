@@ -1,0 +1,10 @@
+.wrapper {
+  display: flex;
+  gap: 16px; /* 요소 사이 간격 */
+  -webkit-gap: 16px;
+  margin-bottom: 16px;
+  padding: 8px;
+  background-color: #f9fafb; /* optional 배경 */
+  border-radius: 8px; /* optional 둥근 모서리 */
+  border: 1px solid #e5e7eb; /* optional 테두리 */
+}

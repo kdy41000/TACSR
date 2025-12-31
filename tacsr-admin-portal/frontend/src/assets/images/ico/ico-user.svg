@@ -1,0 +1,23 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <mask id="i71lh791oa" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+        <path d="M0 0h24v24H0V0z" fill="#fff"/>
+    </mask>
+    <g filter="url(#hg2uiz44fb)" mask="url(#i71lh791oa)">
+        <path d="M15.716 14.609c-1.19 0-1.764.666-3.719.666-1.955 0-2.523-.666-3.719-.666A5.586 5.586 0 0 0 2.7 20.2v3.805c1.075-.016 16.763 0 18.594 0V20.2a5.586 5.586 0 0 0-5.578-5.591zM12 13.28a5.32 5.32 0 0 0 5.313-5.324A5.32 5.32 0 0 0 12 2.63a5.318 5.318 0 0 0-5.312 5.324A5.318 5.318 0 0 0 12 13.28z" fill="url(#6e4or0h32c)"/>
+    </g>
+    <defs>
+        <linearGradient id="6e4or0h32c" x1="11.997" y1="4.532" x2="11.997" y2="24.005" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#858FB9"/>
+            <stop offset="1" stop-color="#394872"/>
+        </linearGradient>
+        <filter id="hg2uiz44fb" x="2.7" y="2.63" width="20.594" height="23.375" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+            <feOffset dx="1" dy="1"/>
+            <feGaussianBlur stdDeviation=".5"/>
+            <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.09 0"/>
+            <feBlend in2="BackgroundImageFix" result="effect1_dropShadow_0_347"/>
+            <feBlend in="SourceGraphic" in2="effect1_dropShadow_0_347" result="shape"/>
+        </filter>
+    </defs>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="18" height="18" viewBox="0 0 18 18">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: red;
+        opacity: 0;
+      }
+
+      .cls-2 {
+        clip-path: url(#clip-path);
+      }
+
+      .cls-3 {
+        fill: #303030;
+      }
+
+      .cls-4 {
+        fill: #fff;
+      }
+    </style>
+    <clipPath id="clip-path">
+      <rect id="area" class="cls-1" width="18" height="18" transform="translate(1494 493)"/>
+    </clipPath>
+  </defs>
+  <g id="ico_ranking" class="cls-2" transform="translate(-1494 -493)">
+    <g id="ico" transform="translate(446 -727)">
+      <g id="document" transform="translate(0 0.5)">
+        <path id="빼기_9" data-name="빼기 9" class="cls-3" d="M5183-4849.07h-8a3,3,0,0,1-3-3v-11a3,3,0,0,1,3-3h7.5l3.5,3.432v10.568A3,3,0,0,1,5183-4849.07Z" transform="translate(-4123 6086.07)"/>
+        <path id="빼기_11" data-name="빼기 11" class="cls-4" d="M5175.84-4862.83h-2.5a1,1,0,0,1-1-1v-2.4l3.5,3.3v.1Z" transform="translate(-4114.34 6087.729)"/>
+        <path id="합치기_20" data-name="합치기 20" class="cls-4" d="M5172.5-4862a.5.5,0,0,1-.5-.5.5.5,0,0,1,.5-.5h3a.5.5,0,0,1,.5.5.5.5,0,0,1-.5.5Zm0-2a.5.5,0,0,1-.5-.5.5.5,0,0,1,.5-.5h5a.5.5,0,0,1,.5.5.5.5,0,0,1-.5.5Zm0-2a.5.5,0,0,1-.5-.5.5.5,0,0,1,.5-.5h3a.5.5,0,0,1,.5.5.5.5,0,0,1-.5.5Z" transform="translate(-4121 6091)"/>
+      </g>
+      <g id="_" data-name="!" transform="translate(0 -0.5)">
+        <path id="다각형_11" data-name="다각형 11" class="cls-4" d="M5.768,3A2,2,0,0,1,9.232,3l4.037,7a2,2,0,0,1-1.732,3H3.463A2,2,0,0,1,1.73,10Z" transform="translate(1053 1226)"/>
+        <path id="다각형_10" data-name="다각형 10" class="cls-3" d="M4.624,1.593a1,1,0,0,1,1.752,0l3.809,6.925A1,1,0,0,1,9.309,10H1.691A1,1,0,0,1,.815,8.518Z" transform="translate(1055 1228)"/>
+        <rect id="사각형_10221" data-name="사각형 10221" class="cls-4" width="1" height="3" rx="0.5" transform="translate(1060 1232)"/>
+        <rect id="사각형_10222" data-name="사각형 10222" class="cls-4" width="1" height="1" rx="0.5" transform="translate(1060 1236)"/>
+      </g>
+    </g>
+  </g>
+</svg>

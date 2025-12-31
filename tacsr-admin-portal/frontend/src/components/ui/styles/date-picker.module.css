@@ -1,0 +1,17 @@
+.datepicker_container {
+  display: flex;
+  align-items: center;
+}
+
+.time_selects {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  -webkit-gap: 4px;
+}
+
+.time_selects select {
+  padding: 4px 6px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}

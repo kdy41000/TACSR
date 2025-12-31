@@ -1,0 +1,38 @@
+.button {
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Primary Button */
+.primary {
+  background-color: #1e90ff; /* 파란색 배경 */
+  color: white;
+}
+
+.primary:hover {
+  background-color: #1c86ee; /* 살짝 진한 파랑 */
+}
+
+.primary:active {
+  background-color: #1874cd; /* 클릭 시 더 진하게 */
+}
+
+/* Secondary Button */
+.secondary {
+  background-color: white;
+  color: #1e90ff;
+  border: 2px solid #1e90ff;
+}
+
+.secondary:hover {
+  background-color: #f0f8ff; /* 연한 파랑 배경 */
+}
+
+.secondary:active {
+  background-color: #e6f2ff; /* 클릭 시 연한 배경 */
+}

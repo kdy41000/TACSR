@@ -1,0 +1,126 @@
+.radioWrap {
+  display: inline-flex;
+}
+
+.radio {
+  opacity: 0;
+  position: absolute;
+  cursor: pointer;
+  /* appearance: radio;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  cursor: pointer; */
+}
+
+.radioLabel {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  position: relative;
+  min-height: 18px;
+  padding-left: 16px;
+  cursor: pointer;
+  line-height: 18px;
+}
+
+.radio + .labelText {
+  padding-left: 0.5rem;
+  white-space: nowrap;
+}
+
+.radio + .labelText::before {
+  content: "";
+  position: absolute;
+  top: 0.09rem;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 100%;
+  border: 1px solid var(--border-basic);
+  background-color: #fff;
+}
+
+.radio:hover:not(:disabled) + .labelText::before {
+  border-color: var(--primary);
+}
+
+.radio:not(:disabled):checked + .labelText::before {
+  border: 5px solid var(--primary);
+}
+
+.radio:disabled + .labelText {
+  color: #b7bfc8;
+}
+
+.radio:checked:disabled + .labelText::before {
+  border: 1px solid var(--border-basic);
+  background-color: #EDF2FA;
+}
+
+.radio:disabled + .labelText {
+  cursor: no-drop;
+}
+
+.radio:checked:disabled + .labelText::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #A9B7CE;
+}
+
+.radioButtonLabel {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  margin-right: 0;
+}
+
+.radioButton {
+  opacity: 0;
+  position: absolute;
+  cursor: pointer;
+}
+
+.radioButton + .labelText {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  height: 32px;
+  padding: 0 16px;
+  border: 1px solid #BBCBE4;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-left: -1px;
+  background-color: #fff;
+  white-space: nowrap;
+}
+
+.radioButtonLabel:first-child .labelText {
+  border-top-left-radius: 4px;
+  border-bottom-left-radius: 4px;
+}
+
+.radioButtonLabel:last-child .labelText {
+  border-top-right-radius: 4px;
+  border-bottom-right-radius: 4px;
+}
+
+.radioButtonLabel + .radioButtonLabel {
+  margin-left: 0;
+}
+
+.radioButton:checked + .labelText {
+  background-color: #EAEFF8;
+  color: var(--primary);
+  border-color: var(--primary);
+  z-index: 10;
+}
+
+.radioLabel + .radioLabel {
+  margin-left: 1.25rem;
+}

@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.skt.tacs.mapper.AuditLogMapper">
+
+    <select id="selectAuditLogListTotalCount" resultType="int" parameterType="map">
+        SELECT
+            COUNT(*)
+        FROM
+            (
+                 <include refid="sqlSelectAuditLogList" />
+            ) A
+    </select>
+
+    <select id="selectAuditLogList" resultType="CamelCaseMap" parameterType="map">
+        <include refid="sqlSelectAuditLogList" />
+    </select>
+    
+    <sql id="sqlSelectAuditLogList">
+        SELECT
+            A.*
+        FROM
+        (
+            SELECT
+                MGR_ID
+            ,   EVNT_HEAD_TYP_VALUE
+            ,	EVNT_TYP_CD
+            ,   EVNT_TYP_VALUE
+            ,	DATE_FORMAT(EVNT_DTM, '%Y-%m-%d %H:%i:%s') EVNT_DTM
+            ,	CASE WHEN EVNT_HEAD_TYP_VALUE = 'AUDIT_TACS' THEN 999 ELSE LNKG_DMN_DIV_CD END LNKG_DMN_DIV_CD
+            ,   CASE WHEN EVNT_HEAD_TYP_VALUE = 'AUDIT_TACS' THEN 'TACS' WHEN EVNT_HEAD_TYP_VALUE = 'TSSO-RELAY' THEN 'TSSO-RELAY' ELSE LNKG_DMN_DIV_VALUE END LNKG_DMN_DIV_VALUE
+            ,   CASE WHEN EVNT_HEAD_TYP_VALUE = 'AUDIT_TACS' THEN 99 ELSE LNKG_TYP_CD END LNKG_TYP_CD
+            ,   CASE WHEN EVNT_HEAD_TYP_VALUE = 'AUDIT_TACS' THEN 'TACS' WHEN EVNT_HEAD_TYP_VALUE = 'TSSO-RELAY' THEN 'TSSO-RELAY' ELSE LNKG_TYP_VALUE END LNKG_TYP_VALUE
+            ,	LNKG_EQP_ID
+            ,	IFNULL(NULLIF(LNKG_EQP_NM, ''), '-') LNKG_EQP_NM
+            ,	IFNULL(NULLIF(LNKG_EQP_IP, ''), '-') LNKG_EQP_IP
+            ,	AUTH_TYP_CD
+            ,	UNQ_IDNT_NO
+            ,	EQP_ID
+            ,	IFNULL(NULLIF(EQP_IP, ''), '-') EQP_IP
+            ,	IFNULL(NULLIF(EQP_NM, ''), '-') EQP_NM
+            ,	IFNULL(NULLIF(WORK_ID, ''), '-') WORK_ID
+            ,	WORK_NM
+            ,   CASE
+                    WHEN EVNT_TYP_CD = '07' THEN RT_APRV_REQ_ID
+                    WHEN EVNT_TYP_CD = '08' THEN RT_APRV_REQ_ID
+                    WHEN EVNT_TYP_CD = '09' THEN ACC_OPRR_ID
+                    WHEN EVNT_TYP_CD = '11' THEN RM_OPRR_ID
+                    WHEN EVNT_TYP_CD IS NULL THEN '-'
+                    WHEN EVNT_TYP_CD = '' THEN '-'
+                    ELSE IFNULL(WORK_USER_ID, '-')
+                END WORK_USER_ID
+            ,	WORK_FRST_REG_ID
+            ,	CMD_TYP_CD
+            ,	IFNULL(NULLIF(CMD_CTT, ''), '-') CMD_CTT
+            ,	CMD_RST
+            ,	BLK_RSN
+            ,	DATE_FORMAT(EXP_BEFORE_DTM, '%Y-%m-%d %H:%i:%s') EX_BEFORE_DTM
+            ,	DATE_FORMAT(EXP_AFTER_DTM, '%Y-%m-%d %H:%i:%s') EX_AFTER_DTM
+            ,	BEFORE_PRIV
+            ,	AFTER_PRIV
+            ,	PRIV_PERMIT_USER
+            ,	RT_APRV_REQ_ID
+            ,	RT_APRV_VTERM
+            ,	EMS_USER_NM
+            ,	EMS_USER_COMP_NM
+            ,	RT_APRV_REQ_KIND
+            ,	RT_APRV_CMD
+            ,	RT_APRV_CMD_DATA
+            ,	RT_APRV_STAT
+            ,	RT_APRV_ID
+            ,	DATE_FORMAT(RT_APRV_DTM, '%Y-%m-%d %H:%i:%s') RT_APRV_DTM
+            ,	IFNULL(DATE_FORMAT(RT_APRV_WORK_STA_DTM, '%Y-%m-%d %H:%i:%s'), '-') RT_APRV_WORK_STA_DTM
+            ,	DATE_FORMAT(RT_APRV_WORK_END_DTM, '%Y-%m-%d %H:%i:%s') RT_APRV_WORK_END_DTM
+            ,	ACC_OPRR_ID
+            ,	ACC_FUNC_TURN
+            ,	RM_UNQ_ID
+            ,	RM_TYP_CD
+            ,   RM_TYP_VALUE
+            ,	DATE_FORMAT(RM_APRV_DATE, '%Y-%m-%d %H:%i:%s') RM_APRV_DATE
+            ,	RM_APRV_ID
+            ,	DATE_FORMAT(RM_APRV_WORK_STA_DATE, '%Y-%m-%d %H:%i:%s') RM_APRV_WORK_STA_DATE
+            ,	DATE_FORMAT(RM_APRV_WORK_END_DATE, '%Y-%m-%d %H:%i:%s') RM_APRV_WORK_END_DATE
+            ,   CONCAT(DATE_FORMAT(RM_APRV_WORK_STA_DATE, '%Y-%m-%d %H:%i:%s'), '~', DATE_FORMAT(RM_APRV_WORK_END_DATE, '%Y-%m-%d %H:%i:%s')) RM_DATE
+            ,	RM_APRV_RSN
+            ,	RM_OPRR_ID
+            ,	RM_STAT_CD
+            ,	RM_APRV_LIST
+            ,	TACS_LNKG_RST
+            ,   ETC_ITEM_01 TACS_LNKG_RSN
+            ,	WHITE_YN
+            ,	DANGER_YN
+            ,	SGW_SEQ_NO
+            ,	SGW_USER_IP
+            ,	DATE_FORMAT(CHECK_DTM, '%Y-%m-%d %H:%i:%s') CHECK_DTM
+            ,	ETC_ITEM_01
+            ,	ETC_ITEM_02
+            ,	ETC_ITEM_03
+            ,	ETC_ITEM_04
+            ,	ETC_ITEM_05
+            ,	ETC_ITEM_06
+            ,	ETC_ITEM_07
+            ,	ETC_ITEM_08
+            ,	ETC_ITEM_09
+            ,	ETC_ITEM_10
+            ,	FRST_REG_ID
+            ,	DATE_FORMAT(FRST_REG_DTM, '%Y-%m-%d %H:%i:%s') FRST_REG_DTM
+            ,	LAST_UPD_ID
+            ,	DATE_FORMAT(LAST_UPD_DTM, '%Y-%m-%d %H:%i:%s') LAST_UPD_DTM
+            FROM
+                AUDIT_EVNT_LOG A
+                LEFT OUTER JOIN
+                    (
+                        SELECT
+                            CD_ID
+                        ,   CD_VALUE EVNT_TYP_VALUE
+                        ,   CASE WHEN CAST(CD_ID AS UNSIGNED) = 501 THEN 'TSSO-RELAY'
+                                 WHEN CAST(CD_ID AS UNSIGNED) &gt; 100 THEN 'AUDIT_TACS'
+                                 ELSE 'AUDIT'
+                            END EVNT_HEAD_TYP_VALUE
+                        FROM
+                            CODE
+                        WHERE USE_YN = 'Y'
+                        AND CD_GRP_ID = 8
+                    ) B
+                    ON A.EVNT_TYP_CD = B.CD_ID
+                LEFT OUTER JOIN
+                    (
+                        SELECT
+                            CD_ID
+                        ,   CD_VALUE LNKG_DMN_DIV_VALUE
+                        FROM
+                            CODE
+                        WHERE CD_GRP_ID = 2
+                    ) C
+                    ON A.LNKG_DMN_DIV_CD = C.CD_ID
+                LEFT OUTER JOIN
+                    (
+                        SELECT
+                            CD_ID
+                        ,   CD_VALUE LNKG_TYP_VALUE
+                        FROM
+                            CODE
+                        WHERE CD_GRP_ID = 10
+                    ) D
+                    ON A.LNKG_TYP_CD = D.CD_ID
+                LEFT OUTER JOIN
+                    (
+                        SELECT
+                            CD_ID
+                        ,   CD_VALUE RM_TYP_VALUE
+                        FROM
+                            CODE
+                        WHERE CD_GRP_ID = 9
+
+                    ) E
+                    ON A.RM_TYP_CD = E.CD_ID
+            WHERE 1 = 1
+            <if test='searchDateType == "evntEtm"'>
+                AND EVNT_DTM &gt;= DATE_FORMAT(#{startDate}, '%Y%m%d%H%i%s')
+                AND EVNT_DTM &lt;  DATE_FORMAT(#{endDate}, '%Y%m%d%H%i%s')
+            </if>
+            <if test='searchDateType == "rtAprvWorkStaDtm"'>
+                AND RT_APRV_WORK_STA_DTM &gt;= DATE_FORMAT(#{startDate}, '%Y%m%d%H%i%s')
+                AND RT_APRV_WORK_STA_DTM &lt;  DATE_FORMAT(#{endDate}, '%Y%m%d%H%i%s')
+            </if>
+        ) A
+        WHERE 1 = 1
+        <if test='eventType != null and eventType != ""'>
+            AND EVNT_TYP_CD = #{eventType}
+        </if>
+        <if test='domainType != null and domainType != ""'>
+            AND LNKG_DMN_DIV_CD = #{domainType}
+        </if>
+        <if test='emsType != null and emsType != ""'>
+            AND LNKG_TYP_CD = #{emsType}
+        </if>
+        <if test='emsOrEquipIp != null and emsOrEquipIp != ""'>
+            AND 
+                (
+                    (LNKG_EQP_IP LIKE CONCAT('%', #{emsOrEquipIp},'%'))
+                OR  (EQP_IP LIKE CONCAT('%', #{emsOrEquipIp},'%'))
+                )
+        </if>
+        <if test='workUserId != null and workUserId != ""'>
+            AND WORK_USER_ID LIKE CONCAT('%', #{workUserId}, '%')
+        </if>
+        <if test='workId != null and workId != ""'>
+            AND WORK_ID LIKE CONCAT('%', #{workId}, '%')
+        </if>
+        <choose>
+            <when test="sortModel != null and sortModel.size() > 0">
+                <trim prefix="ORDER BY" suffixOverrides=",">
+                    <foreach collection="sortModel" item="s" separator=",">
+                        <choose>
+                            <when test='s.colId == "EVNT_DTM"'>EVNT_DTM</when>
+                            <when test='s.colId == "RT_APRV_WORK_STA_DTM"'>RT_APRV_WORK_STA_DTM</when>
+                            <when test='s.colId == "EVNT_TYP_VALUE"'>EVNT_TYP_VALUE</when>
+                            <when test='s.colId == "LNKG_DMN_DIV_VALUE"'>LNKG_DMN_DIV_VALUE</when>
+                            <when test='s.colId == "WORK_ID"'>WORK_ID</when>
+                            <when test='s.colId == "LNKG_TYP_VALUE"'>LNKG_TYP_VALUE</when>
+                            <when test='s.colId == "LNKG_EQP_NM"'>LNKG_EQP_NM</when>
+                            <when test='s.colId == "LNKG_EQP_IP"'>LNKG_EQP_IP</when>
+                            <when test='s.colId == "EQP_NM"'>EQP_NM</when>
+                            <when test='s.colId == "EQP_IP"'>EQP_IP</when>
+                            <when test='s.colId == "WORK_USER_ID"'>WORK_USER_ID</when>
+                            <when test='s.colId == "CMD_CTT"'>CMD_CTT</when>
+                        </choose>
+                        <choose>
+                            <when test='s.sort == "asc"'>ASC</when>
+                            <otherwise>DESC</otherwise>
+                        </choose>
+                    </foreach>
+                </trim>
+            </when>
+            <otherwise>
+                ORDER BY EVNT_DTM DESC, EVNT_TYP_CD ASC
+            </otherwise>
+        </choose>
+        <if test="!isExcelDownload">
+		    LIMIT #{pageSize} OFFSET #{startIndex}
+        </if>
+    </sql>
+
+    <select id="selectCodeListForAuditLog" resultType="CamelCaseMap" parameterType="map">
+        SELECT
+            CD_GRP_ID
+        ,	CD_ID VALUE
+        ,	CD_VALUE LABEL
+        ,	CD_DESC
+        FROM
+            CODE
+        WHERE 1 = 1
+        AND USE_YN = 'Y'
+        <choose>
+            <when test = 'cdGrpType eq "eventType".toString()'>
+                AND CD_GRP_ID = 8
+                AND CD_ID NOT IN ('04', '05', '06', '301')
+            </when>
+            <when test = 'cdGrpType eq "domainType".toString()'>
+                AND CD_GRP_ID = 2
+            </when>
+            <when test = 'cdGrpType eq "emsType".toString()'>
+                AND CD_GRP_ID = 10
+            </when>
+            <otherwise>
+                AND CD_GRP_ID = #{cdGrpId}
+            </otherwise>
+        </choose>
+        ORDER BY CD_GRP_ID, VIEW_SEQ
+    </select>
+</mapper>

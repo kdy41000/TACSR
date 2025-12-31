@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.skt.tacs.mapper.CommandHistoryMapper">
+    <select id="selectLinkEqpTreeListCount" parameterType="map" resultType="int">
+        SELECT
+            COUNT(*) COUNT
+        FROM
+            (
+                <include refid="sqlLinkEqpTreeList" />
+                AND EVNT_DTM &gt;= DATE_FORMAT(#{stdTime}, '%Y%m%d%H%i%s')
+            ) A
+    </select>
+
+    <select id="selectLinkEqpTreeList" parameterType="map" resultType="com.skt.tacs.model.entity.CamelCaseMap">
+        <include refid="sqlLinkEqpTreeList" />
+        <if test='searchType eq "time".toString()'>
+            AND EVNT_DTM &gt;= DATE_FORMAT(#{stdTime}, '%Y%m%d%H%i%s')
+        </if>
+        ORDER BY LNKG_TYP_CD, MTSO_ID, EQP_NM
+        <if test='searchType eq "count".toString()'>
+            LIMIT 0, #{equipSearchLimitCount}
+        </if>
+    </select>
+
+    <sql id="sqlLinkEqpTreeList">
+        SELECT
+			DISTINCT
+            LNKG_TYP_CD
+        ,	B.CD_VALUE LNKG_TYP_NM
+        ,	C.MTSO_ID
+        ,	C.MTSO_NM
+        ,	A.EQP_NM
+        FROM 
+            AUDIT_EVNT_LOG A
+            INNER JOIN
+            (
+                SELECT
+                    CD_ID
+                ,	CD_VALUE
+                FROM
+                    CODE
+                WHERE CD_GRP_ID = 10 AND USE_YN = 'Y'
+            ) B
+            ON A.LNKG_TYP_CD = B.CD_ID
+            INNER JOIN
+            LINK_EQP C
+            ON A.EQP_NM = C.EQP_EMS_NM
+        WHERE 1 = 1
+    </sql>
+
+    <select id="selectCommandMonitoringScgwList" parameterType="map" resultType="com.skt.tacs.model.entity.CamelCaseMap">
+        SELECT
+            DATE_FORMAT(EVNT_DTM, '%Y-%m-%d %H:%i:%s') EVT_TIME
+        ,	A.LNKG_TYP_CD
+        ,   B.CD_VALUE LNKG_TYP_NM
+        ,	A.EQP_NM AS SYSTEM_NAME
+        ,	C.MTSO_ID
+        ,	C.MTSO_NM
+        ,	WORK_USER_ID AS COMMAND_USER
+        ,	CMD_CTT AS COMMAND_NAME
+        ,	ETC_ITEM_08 AS COMMAND_GRADE
+        ,	CASE
+                WHEN DANGER_YN IS NULL THEN 'N'
+                WHEN DANGER_YN = 'N' THEN 'N'
+                WHEN DANGER_YN = 'Y' THEN 'Y'
+            END AS DANGER_YN
+		FROM
+			AUDIT_EVNT_LOG A
+            LEFT OUTER JOIN (SELECT CD_ID, CD_VALUE FROM CODE WHERE CD_GRP_ID = 10 AND USE_YN = 'Y') B
+            ON A.LNKG_TYP_CD = B.CD_ID
+			LEFT OUTER JOIN LINK_EQP C
+			ON A.EQP_NM = C.EQP_EMS_NM
+        WHERE 1 = 1
+        AND LNKG_DMN_DIV_CD = '111'
+        AND LNKG_TYP_CD = '01'
+        <include refid = "commonCondCommandMonitoring" />
+    </select>
+
+    <select id="selectCommandMonitoringEmsList" parameterType="map" resultType="com.skt.tacs.model.entity.CamelCaseMap">
+        SELECT
+            DATE_FORMAT(EVNT_DTM, '%Y-%m-%d %H:%i:%s') EVT_TIME
+        ,   A.LNKG_TYP_CD
+        ,   B.CD_VALUE LNKG_TYP_NM
+        ,	A.EQP_NM AS SYSTEM_NAME
+        ,	C.MTSO_ID
+        ,	C.MTSO_NM
+        ,	WORK_USER_ID AS COMMAND_USER
+        ,	CMD_CTT AS COMMAND_NAME
+        ,	ETC_ITEM_08 AS COMMAND_GRADE
+        ,	CASE
+                WHEN DANGER_YN IS NULL THEN 'N'
+                WHEN DANGER_YN = 'N' THEN 'N'
+                WHEN DANGER_YN = 'Y' THEN 'Y'
+            END AS DANGER_YN
+		FROM
+            AUDIT_EVNT_LOG A
+            LEFT OUTER JOIN (SELECT CD_ID, CD_VALUE FROM CODE WHERE CD_GRP_ID = 10 AND USE_YN = 'Y') B
+            ON A.LNKG_TYP_CD = B.CD_ID
+			LEFT OUTER JOIN LINK_EQP C
+			ON A.EQP_NM = C.EQP_EMS_NM
+        WHERE 1 = 1
+        AND LNKG_DMN_DIV_CD IN ('105', '101')
+        AND LNKG_TYP_CD IN ('03', '04')
+        AND (WHITE_YN IS NULL OR WHITE_YN = 'N')
+        <include refid = "commonCondCommandMonitoring" />
+    </select>
+
+    <sql id="commonCondCommandMonitoring">
+        <if test='searchType eq "time".toString()'>
+            AND EVNT_DTM &gt;= DATE_FORMAT(#{startDate}, '%Y%m%d%H%i%s')
+        </if>
+        AND EVNT_DTM &lt;  DATE_FORMAT(#{endDate}, '%Y%m%d%H%i%s')
+        <if test="deviceList != null and deviceList.size() > 0">
+            AND (
+            <foreach collection="deviceList" item="device" separator="OR">
+                <choose>
+                    <when test="device.group == 'LNKG_TYP'">
+                        A.LNKG_TYP_CD = #{device.key}
+                    </when>
+                    <when test="device.group == 'MTSO'">
+                        CONCAT(A.LNKG_TYP_CD, '_', C.MTSO_ID) = #{device.key}
+                    </when>
+                    <when test="device.group == 'EQP'">
+                        CONCAT(A.LNKG_TYP_CD, '_', C.MTSO_ID, '_', A.EQP_NM) = #{device.key}
+                    </when>
+                </choose>
+            </foreach>
+            )
+        </if>
+        <if test="equipName != null and equipName != ''">
+            AND A.EQP_NM LIKE CONCAT('%',  #{equipName}, '%')
+        </if>
+        <if test="commandUser != null and commandUser != ''">
+            AND WORK_USER_ID LIKE CONCAT('%',  #{commandUser}, '%')
+        </if>
+        ORDER BY EVNT_DTM DESC
+        <if test='searchType eq "count".toString()'>
+            <if test="rowPerPage != 0">
+                LIMIT 0, #{rowPerPage}
+            </if>
+        </if>
+    </sql>
+
+    <select id="selectRefreshCount" resultType="long" parameterType="Map">
+    	SELECT COUNT(*)
+    	FROM ADMP_WKCMD_MON_USER
+    	<where>
+    		<if test="userId != null and userId != ''">
+    			USER_ID = #{userId}
+    		</if>
+    	</where>
+    </select>
+    
+    <insert id="insertRefreshConf" parameterType="Map">
+    	INSERT INTO ADMP_WKCMD_MON_USER (
+    		USER_ID
+    	,	UPDATE_TIME
+    	) VALUES (
+    		#{userId}
+    	,	#{updateTime}
+    	)
+    </insert>
+    
+    <update id="updateRefreshConf" parameterType="Map">
+    	UPDATE	ADMP_WKCMD_MON_USER
+    	SET		UPDATE_TIME = #{updateTime}
+    	WHERE	USER_ID = #{userId}
+    </update>
+    
+    <delete id="deleteRefreshConf" parameterType="Map">
+    	DELETE FROM ADMP_WKCMD_MON_USER
+    	<where>
+    		<if test="pastTime != null and pastTime != ''">
+    			UPDATE_TIME &lt;= #{pastTime}
+    		</if>
+    	</where>
+    </delete>
+</mapper>

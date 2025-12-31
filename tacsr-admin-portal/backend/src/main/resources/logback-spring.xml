@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration scan="true" scanPeriod="30 seconds">
+
+    <property name="LOG_PATH" value="${LOG_PATH}" />
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%magenta(%d{yyyy-MM-dd HH:mm:ss.SSS}) %green([%thread]) %highlight(%-5level) %cyan(%logger{20}) %green(-) %msg%n</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/tacs.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+             <fileNamePattern>${LOG_PATH}/tacs.log.%d{yyyy-MM-dd}</fileNamePattern>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d : [%thread] %-5level %logger{35} - %msg%n</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <appender name="SOCKET" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/socket.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/socket.log.%d{yyyy-MM-dd}</fileNamePattern>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d : [%thread] %-5level %logger{35} - %msg%n</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <logger name="log4jdbc.debug" level="OFF"/>
+    <logger name="jdbc.audit" level="OFF"/>
+    <logger name="jdbc.connection" level="OFF"/>
+    <logger name="jdbc.resultset" level="OFF"/>
+    <logger name="jdbc.resultsettable" level="OFF"/>
+    <logger name="jdbc.sqltiming" level="OFF"/>
+
+    <springProfile name="loc">
+        <logger name="com.skt.tacs" level="DEBUG"/>
+        <logger name="com.mchange.v2" level="INFO"/>
+        <logger name="org.vertx.java" level="INFO"/>
+        <logger name="jdbc.sqlonly" additivity="false">
+            <level value="INFO"/>
+            <appender-ref ref="FILE"/>
+        </logger>
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="FILE"/>
+        </root>
+    </springProfile>
+
+    <springProfile name="dev">
+        <logger name="com.skt.tacs" level="DEBUG"/>
+        <logger name="com.mchange.v2" level="INFO"/>
+        <logger name="org.vertx.java" level="INFO"/>
+        <logger name="jdbc.sqlonly" additivity="false">
+            <level value="INFO"/>
+            <appender-ref ref="FILE"/>
+        </logger>
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="FILE"/>
+        </root>
+    </springProfile>
+
+    <springProfile name="stg">
+        <logger name="com.skt.tacs" level="DEBUG"/>
+        <logger name="com.mchange.v2" level="INFO"/>
+        <logger name="org.vertx.java" level="INFO"/>
+        <logger name="jdbc.sqlonly" additivity="false">
+            <level value="INFO"/>
+            <appender-ref ref="FILE"/>
+        </logger>
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="FILE"/>
+        </root>
+    </springProfile>
+
+    <springProfile name="prd">
+        <logger name="com.skt.tacs" level="DEBUG"/>
+        <logger name="com.mchange.v2" level="INFO"/>
+        <logger name="org.vertx.java" level="INFO"/>
+        <logger name="jdbc.sqlonly" additivity="false">
+            <level value="INFO"/>
+            <appender-ref ref="FILE"/>
+        </logger>
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="FILE"/>
+        </root>
+    </springProfile>
+
+</configuration>

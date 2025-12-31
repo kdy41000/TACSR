@@ -1,0 +1,24 @@
+.header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background-color: white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.header-left,
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem; /* 기본 간격, 퍼블리셔가 수정 가능 */
+  -webkit-gap: 1rem;
+}
+
+.divider {
+  width: 1px;
+  height: 24px;
+  border-right: 1px dashed #ccc; /* 점선, 퍼블리셔가 색상/스타일 변경 가능 */
+  margin: 0 8px;
+}

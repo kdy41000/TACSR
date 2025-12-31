@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12">
+    <path data-name="사각형 10793" style="fill:none" d="M0 0h12v12H0z"/>
+    <path data-name="패스 15380" d="M267.718 2051.219a.426.426 0 0 0-.146-.119.408.408 0 0 0-.184-.045h-8.908c.015.011-.6-1.556-.62-1.551l-.617.2 1.889 6.621a1.236 1.236 0 0 0 .444.641 1.215 1.215 0 0 0 .742.251h4.921a1.215 1.215 0 0 0 .743-.251 1.236 1.236 0 0 0 .444-.641l1.356-4.751a.394.394 0 0 0 .009-.185.414.414 0 0 0-.073-.17z" transform="translate(-255.801 -2048.343)" style="fill:#fff"/>
+    <circle data-name="타원 3" cx="1" cy="1" r="1" transform="translate(3 9.5)" style="fill:#fff"/>
+    <circle data-name="타원 4" cx="1" cy="1" r="1" transform="translate(9 9.5)" style="fill:#fff"/>
+    <path data-name="패스 18874" d="M2.773 4.673a.5.5 0 0 1-.481-.363l-.785-2.752h-1a.5.5 0 1 1 0-1h1.378a.5.5 0 0 1 .481.363l.889 3.115a.5.5 0 0 1-.481.637z" style="fill:#fff"/>
+</svg>

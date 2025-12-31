@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.skt.tacs.mapper.SampleMapper">
+
+    <select id="selectTotalCount" resultType="int">
+        SELECT COUNT(*) FROM TACS_DUMMY
+    </select>
+
+    <select id="selectGrid1" resultType="CamelCaseMap" parameterType="map">
+        SELECT ID, NAME, EMAIL, AGE, CREATED_AT
+        FROM TACS_DUMMY
+        <choose>
+            <when test="sortModel != null and sortModel.size() > 0">
+                <trim prefix="ORDER BY" suffixOverrides=",">
+                    <foreach collection="sortModel" item="s" separator=",">
+                        ${s.colId} ${s.sort}
+                    </foreach>
+                </trim>
+            </when>
+            <otherwise>
+                ORDER BY id ASC
+            </otherwise>
+        </choose>
+        LIMIT #{pageSize} OFFSET #{startIndex}
+    </select>
+
+    <select id="selectGrid2" resultType="CamelCaseMap" parameterType="map">
+        SELECT ID, NAME, EMAIL, AGE, CREATED_AT
+        FROM TACS_DUMMY
+        <choose>
+            <when test="sortModel != null and sortModel.size() > 0">
+                <trim prefix="ORDER BY" suffixOverrides=",">
+                    <foreach collection="sortModel" item="s" separator=",">
+                        ${s.colId} ${s.sort}
+                    </foreach>
+                </trim>
+            </when>
+            <otherwise>
+                ORDER BY id ASC
+            </otherwise>
+        </choose>
+    </select>
+
+     <select id="selectExcelList" resultType="CamelCaseMap" parameterType="map">
+        SELECT ID, NAME, EMAIL, AGE, CREATED_AT
+        FROM TACS_DUMMY
+        WHERE 1=1
+        <if test="name != null and name != ''">
+            AND NAME = #{name}
+        </if>
+        <choose>
+            <when test="sortModel != null and sortModel.size() > 0">
+                <trim prefix="ORDER BY" suffixOverrides=",">
+                    <foreach collection="sortModel" item="s" separator=",">
+                        ${s.colId} ${s.sort}
+                    </foreach>
+                </trim>
+            </when>
+            <otherwise>
+                ORDER BY id ASC
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="selectNotExistsEmsMqList" resultType="CamelCaseMap">
+        SELECT
+            le.EQP_ID,
+            le.REP_IP_ADDR
+        FROM LINK_EQP le
+        WHERE le.EQP_TYP_CD = 'EMS'
+        AND NOT EXISTS (
+            SELECT 1
+            FROM EMS_MQ_CONF emc
+            WHERE emc.EQP_ID = le.EQP_ID
+                AND emc.EMS_IP = le.REP_IP_ADDR
+        )
+    </select>
+
+</mapper>

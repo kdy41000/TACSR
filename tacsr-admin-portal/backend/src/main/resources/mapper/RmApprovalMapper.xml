@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.skt.tacs.mapper.RmApprovalMapper">	
+     
+	<select id="eqpClList" resultType="CamelCaseMap">
+		SELECT 
+            EQP_CL_ID as VALUE
+            , EQP_CL_NM as LABEL
+        FROM LINK_EQP
+        GROUP BY EQP_CL_ID, EQP_CL_NM 
+        ORDER BY EQP_CL_ID
+	</select>
+
+    <select id="selectRmStatisticList" resultType="CamelCaseMap" parameterType="map">
+        SELECT
+            CASE WHEN RM_STAT_CD IS NULL THEN 'TOTAL'
+                ELSE RM_STAT_CD 
+            END AS STAT_CD,
+            SUM(IF(RM_TYP_CD='R001', CNT,0)) AS R001,
+            SUM(IF(RM_TYP_CD='R002', CNT,0)) AS R002,
+            SUM(IF(RM_TYP_CD='R003', CNT,0)) AS R003,
+            SUM(IF(RM_TYP_CD='R004', CNT,0)) AS R004,
+            SUM(IF(RM_TYP_CD='R005', CNT,0)) AS R005,
+            SUM(CNT) AS TOTAL
+        FROM (
+            SELECT RM_STAT_CD, RM_TYP_CD, COUNT(*) AS CNT
+            FROM AUDIT_EVNT_LOG
+            WHERE DATE_FORMAT(EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[>=]]> #{startDate}
+            AND DATE_FORMAT(EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[<]]> #{endDate}
+            AND EVNT_TYP_CD = #{evntCd}
+            GROUP BY RM_STAT_CD, RM_TYP_CD
+        ) x
+        GROUP BY RM_STAT_CD WITH ROLLUP
+    </select>
+
+    <select id="selectEmsListTotalCount" resultType="int" parameterType="map">
+        SELECT
+			COUNT(raw.EQP_ID)
+		FROM
+			(SELECT MAX(EQP_ID) AS EQP_ID, REP_IP_ADDR FROM TACS.LINK_EQP GROUP BY REP_IP_ADDR) raw , TACS.LINK_EQP eqp, 
+		    (SELECT tmp.EQP_ID, tmp.EQP_NM, tmp.REP_IP_ADDR FROM TACS.LINK_EQP tmp, TACS.EMS_MQ_CONF lnkg where tmp.REP_IP_ADDR = lnkg.EMS_IP and lnkg.CONN_YN = 'Y') ems
+		WHERE 
+			raw.EQP_ID = eqp.EQP_ID 
+		    AND (eqp.EMS_EQP_ID = ems.EQP_ID OR (eqp.EQP_ID = ems.EQP_ID AND eqp.LEVEL = 1))
+			<if test='searchVendorId != null and searchVendorId != ""'>
+				AND eqp.SPLY_BP_ID = #{searchVendorId}
+			</if>
+			<if test='searchSrvcNetCd != null and searchSrvcNetCd != ""'>
+				AND eqp.SRVC_NET_CD = #{searchSrvcNetCd}
+			</if>
+			<if test='searchEqpCl != null and searchEqpCl != ""'>
+				AND eqp.EQP_CL_NM LIKE CONCAT('%',#{searchEqpCl},'%')
+			</if>
+			<if test='searchValue != null and searchValue != ""'>
+				AND (
+                    eqp.EQP_NM LIKE CONCAT('%',#{searchValue},'%')
+                    OR eqp.EQP_EMS_NM LIKE CONCAT('%',#{searchValue},'%')
+                    OR eqp.REP_IP_ADDR LIKE CONCAT('%',#{searchValue},'%') 
+                    OR eqp.REP_IP_ADDR_1 LIKE CONCAT('%',#{searchValue},'%')
+                    OR eqp.REP_IP_ADDR_2 LIKE CONCAT('%',#{searchValue},'%')
+                    OR eqp.REP_IP_ADDR_3 LIKE CONCAT('%',#{searchValue},'%')
+                    OR eqp.REP_IP_ADDR_4 LIKE CONCAT('%',#{searchValue},'%')
+                    OR eqp.REP_IP_ADDR_5 LIKE CONCAT('%',#{searchValue},'%')
+                )
+			</if>
+    </select>
+
+    <select id="selectEmsList" resultType="CamelCaseMap" parameterType="map">
+        SELECT
+			eqp.EQP_ID, eqp.EQP_NM, eqp.EQP_EMS_NM, eqp.EQP_SCL_ID, eqp.SRVC_NET_CD, eqp.MNFT_BP_ID
+			, eqp.SPLY_BP_ID, eqp.REP_IP_ADDR, eqp.REP_IP_ADDR_1, eqp.REP_IP_ADDR_2, eqp.REP_IP_ADDR_3, eqp.REP_IP_ADDR_4, eqp.REP_IP_ADDR_5, eqp.EMS_EQP_ID, eqp.EQP_CL_ID, eqp.EQP_CL_NM
+			, eqp.MTSO_ID, eqp.MTSO_NM, eqp.INTG_MTSO_ID, eqp.UPR_MTSO_ID, eqp.TOP_MTSO_ID
+			, eqp.EQP_MGMT_UMTSO_ID, eqp.REP_INTG_FCLTS_CD, eqp.UKEY_MTSO_CD, ems.EQP_NM AS EMS_NM
+		    , ems.REP_IP_ADDR as EMS_IP, eqp.EQP_TYP_CD
+		FROM
+			(SELECT MAX(EQP_ID) AS EQP_ID, REP_IP_ADDR FROM TACS.LINK_EQP GROUP BY REP_IP_ADDR) raw , TACS.LINK_EQP eqp, 
+		    (SELECT tmp.EQP_ID, tmp.EQP_NM, tmp.REP_IP_ADDR FROM TACS.LINK_EQP tmp, TACS.EMS_MQ_CONF lnkg where tmp.REP_IP_ADDR = lnkg.EMS_IP and lnkg.CONN_YN = 'Y') ems
+		WHERE 
+			raw.EQP_ID = eqp.EQP_ID 
+		    AND (eqp.EMS_EQP_ID = ems.EQP_ID OR (eqp.EQP_ID = ems.EQP_ID AND eqp.LEVEL = 1))
+			<if test='searchVendorId != null and searchVendorId != ""'>
+				AND eqp.SPLY_BP_ID = #{searchVendorId}
+			</if>
+			<if test='searchSrvcNetCd != null and searchSrvcNetCd != ""'>
+				AND eqp.SRVC_NET_CD = #{searchSrvcNetCd}
+			</if>
+			<if test='searchEqpCl != null and searchEqpCl != ""'>
+				AND eqp.EQP_CL_NM LIKE CONCAT('%',#{searchEqpCl},'%')
+			</if>
+			<if test='searchValue != null and searchValue != ""'>
+				AND (
+                    eqp.EQP_NM LIKE CONCAT('%',#{searchValue},'%')
+                    OR eqp.EQP_EMS_NM LIKE CONCAT('%',#{searchValue},'%')
+                    OR eqp.REP_IP_ADDR LIKE CONCAT('%',#{searchValue},'%') 
+                    OR eqp.REP_IP_ADDR_1 LIKE CONCAT('%',#{searchValue},'%')
+                    OR eqp.REP_IP_ADDR_2 LIKE CONCAT('%',#{searchValue},'%')
+                    OR eqp.REP_IP_ADDR_3 LIKE CONCAT('%',#{searchValue},'%')
+                    OR eqp.REP_IP_ADDR_4 LIKE CONCAT('%',#{searchValue},'%')
+                    OR eqp.REP_IP_ADDR_5 LIKE CONCAT('%',#{searchValue},'%')
+                )
+			</if>
+            <choose>
+                <when test="sortModel != null and sortModel.size() > 0">
+                    <trim prefix="ORDER BY" suffixOverrides=",">
+                        <foreach collection="sortModel" item="s" separator=",">
+                            <choose>
+                                <when test='s.colId == "EQP_ID"'>EQP_ID</when>
+                                <when test='s.colId == "SPLY_BP_ID"'>SPLY_BP_ID</when>
+                                <when test='s.colId == "EQP_CL_NM"'>EQP_CL_NM</when>
+                                <when test='s.colId == "EQP_NM"'>EQP_NM</when>
+                                <when test='s.colId == "EQP_EMS_NM"'>EQP_EMS_NM</when>
+                                <when test='s.colId == "REP_IP_ADDR"'>REP_IP_ADDR</when>
+                                <when test='s.colId == "REP_IP_ADDR1"'>REP_IP_ADDR1</when>
+                                <when test='s.colId == "REP_IP_ADDR2"'>REP_IP_ADDR2</when>
+                                <when test='s.colId == "REP_IP_ADDR3"'>REP_IP_ADDR3</when>
+                                <when test='s.colId == "REP_IP_ADDR4"'>REP_IP_ADDR4</when>
+                                <when test='s.colId == "REP_IP_ADDR5"'>REP_IP_ADDR5</when>
+                                <when test='s.colId == "MTSO_NM"'>MTSO_NM</when>
+                            </choose>
+                            <choose>
+                                <when test='s.sort == "asc"'>ASC</when>
+                                <otherwise>DESC</otherwise>
+                            </choose>
+                        </foreach>
+                    </trim>
+                </when>
+                <otherwise>
+                    ORDER BY eqp.MNFT_BP_ID DESC
+                </otherwise>
+            </choose>
+            <if test="!isExcelDownload">
+                LIMIT #{pageSize} OFFSET #{startIndex}
+            </if>
+    </select>
+
+    <select id="selectRmHistoryListTotalCount" resultType="int" parameterType="map">
+        SELECT
+			COUNT(log.EVNT_DTM)
+		FROM
+    		AUDIT_EVNT_LOG log
+    	WHERE 
+			DATE_FORMAT(log.EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[>=]]> #{startDate}
+            AND DATE_FORMAT(log.EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[<]]> #{endDate}
+    		<if test='evntCd != null and evntCd != ""'>
+   				AND	log.EVNT_TYP_CD = #{evntCd}
+   			</if>
+            <if test='rmTypeCd != null and rmTypeCd != ""'>
+                AND log.RM_TYP_CD = #{rmTypeCd}
+            </if>
+            <if test='rmStatus != null and rmStatus != ""'>
+                AND log.RM_STAT_CD = #{rmStatus}
+            </if>
+    		<if test='searchRmUnqId != null and searchRmUnqId != ""'>
+   				AND log.RM_UNQ_ID LIKE CONCAT('%',#{searchRmUnqId},'%')
+   			</if>
+   			<if test='searchText != null and searchText != ""'>
+   				AND (log.RM_OPRR_ID LIKE CONCAT('%',#{searchText},'%') OR log.RM_APRV_LIST LIKE CONCAT('%',#{searchText},'%') ) 
+   			</if>
+    </select>
+
+    <select id="selectRmHistoryList" resultType="CamelCaseMap" parameterType="map">
+        WITH code_data AS (
+            SELECT
+                c.CD_ID,
+                c.CD_VALUE,
+                cg.GRP_NM
+            FROM CODE c
+            JOIN CODE_GROUP cg
+                ON c.CD_GRP_ID = cg.CD_GRP_ID
+            WHERE c.USE_YN = 'Y'
+        )
+        SELECT	
+			log.EVNT_TYP_CD,
+            DATE_FORMAT(log.EVNT_DTM, '%Y-%m-%d %H:%i:%s') AS EVNT_DTM_UI,
+            log.LNKG_DMN_DIV_CD,
+            log.LNKG_TYP_CD,
+            log.LNKG_EQP_ID,
+            log.LNKG_EQP_NM,
+            log.LNKG_EQP_IP,
+            log.AUTH_TYP_CD,
+            log.UNQ_IDNT_NO,
+            log.EQP_ID,
+            log.EQP_NM,
+            log.EQP_IP,
+            log.WORK_ID,
+            log.WORK_NM,
+            log.WORK_USER_ID,
+            log.CMD_TYP_CD,
+            log.CMD_CTT,
+            log.CMD_RST,
+            DATE_FORMAT(log.EXP_BEFORE_DTM, '%Y-%m-%d %H:%i:%s') AS EXP_BEFORE_DTM,
+            DATE_FORMAT(log.EXP_AFTER_DTM, '%Y-%m-%d %H:%i:%s') AS EXP_AFTER_DTM,
+            log.BEFORE_PRIV,
+            log.AFTER_PRIV,
+            log.PRIV_PERMIT_USER,
+            log.WORK_FRST_REG_ID,
+            log.RT_APRV_REQ_ID,
+            log.RT_APRV_VTERM,
+            log.EMS_USER_NM,
+            log.EMS_USER_COMP_NM,
+            log.RT_APRV_REQ_KIND,
+            log.RT_APRV_CMD,
+            log.RT_APRV_CMD_DATA,
+            log.RT_APRV_STAT,
+            log.RT_APRV_ID,
+            DATE_FORMAT(log.RM_APRV_DATE, '%Y-%m-%d %H:%i:%s') AS RM_APRV_DATE,
+            DATE_FORMAT(log.RM_APRV_WORK_STA_DATE, '%Y-%m-%d %H:%i:%s') AS RM_APRV_WORK_STA_DATE,
+            DATE_FORMAT(log.RM_APRV_WORK_END_DATE, '%Y-%m-%d %H:%i:%s') AS RM_APRV_WORK_END_DATE,
+            log.ACC_OPRR_ID,
+            log.ACC_FUNC_TURN,
+            log.RM_UNQ_ID,
+            log.RM_TYP_CD,
+            DATE_FORMAT(log.RM_APRV_DATE, '%Y-%m-%d %H:%i') AS RM_APRV_DATE_UI,
+            log.RM_APRV_ID,
+            DATE_FORMAT(log.RM_APRV_WORK_STA_DATE, '%Y-%m-%d %H:%i') AS RM_APRV_WORK_STA_DATE_UI,
+            DATE_FORMAT(log.RM_APRV_WORK_END_DATE, '%Y-%m-%d %H:%i') AS RM_APRV_WORK_END_DATE_UI,
+            CONCAT(
+                DATE_FORMAT(log.RM_APRV_WORK_STA_DATE, '%Y-%m-%d %H:%i'),
+                ' ~ ',
+                DATE_FORMAT(log.RM_APRV_WORK_END_DATE, '%Y-%m-%d %H:%i')
+            ) AS RM_DATE_UI,
+            log.RM_OPRR_ID,
+            log.RM_APRV_LIST,
+            log.TACS_LNKG_RST,
+            log.BLK_RSN,
+            domain.CD_VALUE AS DOMAIN_NM,
+            rmType.CD_VALUE AS RM_TYP_NM,
+            log.RM_STAT_CD
+		FROM
+    		AUDIT_EVNT_LOG log 
+            LEFT OUTER JOIN code_data domain
+                ON log.LNKG_DMN_DIV_CD = domain.CD_ID
+                AND domain.GRP_NM = 'DMN_DIV_CD'
+            LEFT OUTER JOIN code_data rmType
+                ON log.RM_TYP_CD = rmType.CD_ID
+                AND rmType.GRP_NM = 'RM_TYP_CD'
+    	WHERE 
+			DATE_FORMAT(log.EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[>=]]> #{startDate}
+            AND DATE_FORMAT(log.EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[<]]> #{endDate}
+    		<if test='evntCd != null and evntCd != ""'>
+   				AND	log.EVNT_TYP_CD = #{evntCd}
+   			</if>
+            <if test='rmTypeCd != null and rmTypeCd != ""'>
+                AND log.RM_TYP_CD = #{rmTypeCd}
+            </if>
+            <if test='rmStatus != null and rmStatus != ""'>
+                AND log.RM_STAT_CD = #{rmStatus}
+            </if>
+    		<if test='searchRmUnqId != null and searchRmUnqId != ""'>
+   				AND log.RM_UNQ_ID LIKE CONCAT('%',#{searchRmUnqId},'%')
+   			</if>
+   			<if test='searchText != null and searchText != ""'>
+   				AND (log.RM_OPRR_ID LIKE CONCAT('%',#{searchText},'%') OR log.RM_APRV_LIST LIKE CONCAT('%',#{searchText},'%') ) 
+   			</if>
+            <choose>
+                <when test="sortModel != null and sortModel.size() > 0">
+                    <trim prefix="ORDER BY" suffixOverrides=",">
+                        <foreach collection="sortModel" item="s" separator=",">
+                            <choose>
+                                <when test='s.colId == "RM_UNQ_ID"'>RM_UNQ_ID</when>
+                                <when test='s.colId == "RM_TYP_NM"'>RM_TYP_NM</when>
+                                <when test='s.colId == "RM_STAT_CD"'>RM_STAT_CD</when>
+                                <when test='s.colId == "RM_APRV_ID"'>RM_APRV_ID</when>
+                                <when test='s.colId == "RM_DATE_UI"'>RM_DATE_UI</when>
+                            </choose>
+                            <choose>
+                                <when test='s.sort == "asc"'>ASC</when>
+                                <otherwise>DESC</otherwise>
+                            </choose>
+                        </foreach>
+                    </trim>
+                </when>
+                <otherwise>
+                    ORDER BY log.EVNT_DTM DESC, log.RM_UNQ_ID DESC
+                </otherwise>
+            </choose>
+ 		<if test="!isExcelDownload">
+            LIMIT #{pageSize} OFFSET #{startIndex}
+        </if>
+    </select>
+
+</mapper>

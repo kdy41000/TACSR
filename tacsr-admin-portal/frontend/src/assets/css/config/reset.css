@@ -1,0 +1,253 @@
+@charset "utf-8";
+
+/* root variable : 가상 클래스 변수 */
+
+/* 사용법 예) color: var(--primary) */
+:root {
+  --basic: #444;
+  --primary: #3b8bf8;
+  --primary-hover: #2c7eef;
+  --primary-dark: #0ab299;
+  --secondary: #18c29f;
+  --secondary-hover: #06af8c;
+  --positive: #3B8BF8;
+  --positive-hover: #2c7eef;
+  --negative: #FF7C74;
+  --negative-hover: #F56A61;
+  --success: #5a6a85;
+  --success-hover: #1f68d6;
+  --info: #7D8DAB;
+  --info-hover: #677086;
+  --warning: #f3aa0b;
+  --warning-hover: #df9800;
+  --danger: #f03d3d;
+  --danger-hover: #e04040;
+  --dark: #1B2B55;
+  --dim: #666;
+  --light: #999;
+  --pale: #eee;
+  --border-basic: #BBCBE4;
+  --border-light: #E9EEF6;
+  --border-dark: #e1e1e1;
+  --bg-basic: #f5f7fb;
+  --bg-dark: rgba(14, 19, 34, .78);
+  --bg-light: #fafafa;
+  --bg-cool: #f5f8fb;
+  --bg-primary: #f4faf8;
+  --text-title: #222;
+  --text-mute: #909090;
+  --element-height: 32px;
+  --element-height-sm: 24px;
+  --element-height-lg: 44px;
+  --element-border-radius: 4px;
+  --element-border-color: var(--border-basic);
+  --icon-size: 18px;
+}
+
+html,
+body,
+div,
+span,
+object,
+iframe,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+blockquote,
+pre,
+abbr,
+address,
+cite,
+code,
+del,
+dfn,
+em,
+img,
+ins,
+kbd,
+q,
+samp,
+small,
+strong,
+sub,
+sup,
+var,
+b,
+i,
+dl,
+dt,
+dd,
+ol,
+ul,
+li,
+fieldset,
+form,
+label,
+legend,
+table,
+caption,
+tbody,
+tfoot,
+thead,
+tr,
+th,
+td,
+article,
+aside,
+canvas,
+details,
+figcaption,
+figure,
+footer,
+header,
+hgroup,
+menu,
+nav,
+section,
+summary,
+time,
+mark,
+audio,
+video {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+sup {
+  vertical-align: super;
+}
+
+sub {
+  vertical-align: sub;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+blockquote,
+q {
+  quotes: none;
+}
+
+a,
+i,
+ins,
+sub {
+  text-decoration: none;
+}
+
+address,
+cite,
+em,
+i,
+ins,
+sub {
+  font-style: normal;
+}
+
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  width: 100%;
+  max-width: 100%;
+  font-size: inherit;
+  word-wrap: break-word;
+  word-break: break-all;
+}
+
+caption,
+legend {
+  overflow: hidden;
+  width: 0;
+  height: 0;
+  line-height: 0;
+  text-indent: -9999em;
+}
+
+th,
+td {
+  font-size: inherit;
+  line-height: inherit;
+  word-break: normal;
+}
+
+input,
+select {
+  appearance: none;
+}
+
+textarea {
+  resize: none;
+}
+
+img {
+  max-width: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  overflow-y: overlay;
+  background-color: #f5f7fb;
+}
+
+html {
+  -ms-text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+*:read-only,
+*:readonly,
+.readonly {
+  cursor: default;
+}
+
+*:disabled,
+.disabled {
+  cursor: no-drop;
+}
+
+.scrollbar {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-color: rgba(27, 43, 85, 0.4) rgba(255, 255, 255, 0);
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  height: 10px;
+  width: 10px;
+  background-color: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 5px;
+  border: 2px solid rgba(255, 255, 255, 1);
+  background-color: rgba(27, 43, 85, 0.4);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(27, 43, 85, 0.5);
+}
+
+::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+/* -------------------------
+// media query : breakpoint
+// ---------------------- */

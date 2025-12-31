@@ -1,0 +1,93 @@
+spring:
+  config:
+    activate:
+      on-profile:
+  application:
+    name:
+  output:
+    ansi:
+      enabled:
+  mvc:
+    pathmatch:
+      matching-strategy:
+  datasource:
+    url:
+    username:
+    password:
+    driver-class-name:
+    hikari:
+      maximum-pool-size:
+      minimum-idle:
+      idle-timeout:
+      connection-timeout:
+      validation-timeout:
+      max-lifetime:
+  rabbitmq:
+    vhost:
+    internal:
+    port:
+    username:
+    password:
+    ssl:
+      enabled:
+  cache:
+    jcache:
+      config:
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include:
+
+login:
+  check:
+    day:
+
+jwt:
+  access_expiration_time:
+  refresh_expiration_time:
+  access_secret:
+  refresh_secret:
+
+tango:
+  sso:
+    url:
+    systemId:
+  wm:
+    url:
+    systemNm:
+    token:
+
+tacs:
+  api:
+    ip:
+    head:
+      key:
+
+logging:
+  file:
+    encoding:
+    path:
+  console:
+    encoding:
+  level:
+    com.zaxxer.hikari:
+    org.springframework.jdbc:
+
+server:
+  ssl:
+    enabled:
+    key-store:
+    key-store-password:
+    key-store-type:
+  tomcat:
+    basedir:
+    accesslog:
+      enabled:
+      directory:
+      prefix:
+      suffix:
+      pattern:
+      rotate:
+      rename-on-rotate:

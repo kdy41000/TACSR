@@ -1,0 +1,58 @@
+.menus {
+  display: flex;
+  gap: 12px;
+  -webkit-gap: 12px;
+  background-color: #f8f8f8;
+  padding: 6px 12px;
+  position: relative;
+  border-bottom: 1px solid #ddd;
+  font-size: 14px;
+}
+
+.menuItem {
+  position: relative;
+  cursor: pointer;
+  padding: 6px 10px;
+  font-weight: 500;
+  color: #333;
+}
+
+.menuItem:hover {
+  background-color: #eee;
+  border-radius: 4px;
+}
+
+.subMenu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  -webkit-gap: 0;
+  background: white;
+  border: 1px solid #ccc;
+  padding: 4px 0;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  z-index: 10;
+  font-size: 13px;
+}
+
+.subMenuItem {
+  padding: 6px 10px;
+  white-space: nowrap;
+  color: #333;
+  transition: background 0.2s;
+}
+
+.subMenuItem:hover {
+  background-color: #f0f0f0;
+  border-radius: 4px;
+}
+
+.active {
+  background-color: #007bff;
+  color: white;
+  border-radius: 4px;
+}

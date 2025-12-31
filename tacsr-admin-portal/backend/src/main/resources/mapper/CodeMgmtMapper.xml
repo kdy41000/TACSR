@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.skt.tacs.mapper.CodeMgmtMapper">	
+    <select id="selectCodeGroupList" resultType="CamelCaseMap">
+		SELECT
+			CD_GRP_ID,
+			CASE
+                WHEN GRP_DESC IS NOT NULL AND GRP_DESC != ''
+                THEN CONCAT(GRP_DESC, ' (', GRP_NM, ')')
+                ELSE GRP_NM
+            END AS GRP_NM
+		FROM CODE_GROUP 
+		WHERE USE_YN = 'Y'
+		ORDER BY GRP_DESC
+	</select>
+
+	<select id="selectCodeGroupMgmtTotalCount" resultType="int" parameterType="map">
+		SELECT
+			COUNT(*)
+		FROM 
+			CODE_GROUP
+		WHERE 1=1
+        <if test='searchUseYn != null and searchUseYn != ""'>
+            AND USE_YN = #{searchUseYn}
+        </if>
+        <if test='searchCdGrpId != null and searchCdGrpId != ""'>
+            AND CD_GRP_ID = #{searchCdGrpId}
+        </if>
+        <if test='grpNm != null and grpNm != ""'>
+            AND UPPER(GRP_NM) = UPPER(#{grpNm})
+        </if>
+	</select>
+
+    <select id="selectCodeGroupMgmtList" resultType="CamelCaseMap" parameterType="map">
+        SELECT
+			  CD_GRP_ID
+            , GRP_NM
+            , GRP_DESC
+            , USE_YN
+            , FRST_REG_ID
+            , DATE_FORMAT(FRST_REG_DTM, '%Y-%m-%d %H:%i:%s') AS FRST_REG_DTM
+            , LAST_UPD_ID
+            , DATE_FORMAT(LAST_UPD_DTM, '%Y-%m-%d %H:%i:%s') AS LAST_UPD_DTM
+		FROM
+			CODE_GROUP
+		WHERE 1=1
+        <if test='searchUseYn != null and searchUseYn != ""'>
+            AND USE_YN = #{searchUseYn}
+        </if>
+        <if test='searchCdGrpId != null and searchCdGrpId != ""'>
+            AND CD_GRP_ID = #{searchCdGrpId}
+        </if>
+		<choose>
+            <when test="sortModel != null and sortModel.size() > 0">
+                <trim prefix="ORDER BY" suffixOverrides=",">
+                    <foreach collection="sortModel" item="s" separator=",">
+                        <choose>
+                            <when test='s.colId == "GRP_NM"'>GRP_NM</when>
+                            <when test='s.colId == "GRP_DESC"'>GRP_DESC</when>
+                            <when test='s.colId == "FRST_REG_DTM"'>FRST_REG_DTM</when>
+                            <when test='s.colId == "FRST_REG_ID"'>FRST_REG_ID</when>
+                            <when test='s.colId == "LAST_UPD_DTM"'>LAST_UPD_DTM</when>
+                            <when test='s.colId == "LAST_UPD_ID"'>LAST_UPD_ID</when>
+                        </choose>
+                        <choose>
+                            <when test='s.sort == "asc"'>ASC</when>
+                            <otherwise>DESC</otherwise>
+                        </choose>
+                    </foreach>
+                </trim>
+            </when>
+            <otherwise>
+               ORDER BY GRP_NM
+            </otherwise>
+        </choose>
+		LIMIT #{pageSize} OFFSET #{startIndex}
+    </select>
+	
+    <insert id="insertCodeGroup" parameterType="map">
+        INSERT INTO CODE_GROUP
+            (
+                GRP_NM
+                , GRP_DESC
+                , USE_YN
+                , FRST_REG_ID
+                , FRST_REG_DTM
+                , LAST_UPD_ID
+                , LAST_UPD_DTM 
+            )
+        VALUES
+            (
+                #{grpNm}
+                , #{grpDesc}
+                , 'Y'
+                , #{userId}
+                , NOW()
+                , #{userId}
+                , NOW() 
+            )
+    </insert>
+
+    <update id="updateCodeGroup" parameterType="map">
+        UPDATE CODE_GROUP
+           SET GRP_DESC = #{grpDesc}
+             , LAST_UPD_ID = #{userId}
+             , LAST_UPD_DTM = now()
+         WHERE CD_GRP_ID = #{cdGrpId}
+           AND USE_YN = 'Y'
+    </update>
+
+    <update id="updateCodeGroupUseYn" parameterType="map">
+        UPDATE CODE_GROUP
+           SET USE_YN = 'N'
+             , LAST_UPD_ID = #{userId}
+             , LAST_UPD_DTM = now()
+         WHERE CD_GRP_ID =#{cdGrpId}
+           AND USE_YN = 'Y'
+    </update>
+
+    <select id="selectCodeMgmtTotalCount" resultType="int" parameterType="map">
+		SELECT
+			COUNT(*)
+		FROM 
+			CODE
+		WHERE 1=1
+        <if test='searchUseYn != null and searchUseYn != ""'>
+            AND USE_YN = #{searchUseYn}
+        </if>
+        <if test='searchCdGrpId != null and searchCdGrpId != ""'>
+            AND CD_GRP_ID = #{searchCdGrpId}
+        </if>
+        <if test='searchCdId != null and searchCdId != ""'>
+            AND UPPER(CD_ID) LIKE CONCAT('%', UPPER(#{searchCdId}), '%')
+        </if>
+        <if test='searchCdValue != null and searchCdValue != ""'>
+            AND UPPER(CD_VALUE) LIKE CONCAT('%', UPPER(#{searchCdValue}), '%')
+        </if>
+        <if test='cdId != null and cdId != ""'>
+            AND CD_GRP_ID = #{cdGrpId}
+            AND UPPER(CD_ID) = UPPER(#{cdId})
+        </if>
+	</select>
+
+    <select id="selectCodeMgmtList" resultType="CamelCaseMap" parameterType="map">
+        SELECT
+			  CD.CD_GRP_ID
+            , CG.GRP_NM
+            , CD.CD_ID
+            , CD.CD_VALUE
+            , CD.CD_DESC
+            , CD.VIEW_SEQ
+            , CD.FRST_REG_ID
+            , DATE_FORMAT(CD.FRST_REG_DTM, '%Y-%m-%d %H:%i') AS FRST_REG_DTM
+            , CD.LAST_UPD_ID
+            , DATE_FORMAT(CD.LAST_UPD_DTM, '%Y-%m-%d %H:%i') AS LAST_UPD_DTM
+            , CONCAT(CD.CD_GRP_ID, '|', CD.CD_ID) AS CD_KEY
+            , CD.USE_YN
+		FROM
+			CODE CD
+        INNER JOIN CODE_GROUP CG
+           ON CD.CD_GRP_ID = CG.CD_GRP_ID
+		WHERE 1=1
+        <if test='searchUseYn != null and searchUseYn != ""'>
+            AND CD.USE_YN = #{searchUseYn}
+        </if>
+        <if test='searchCdGrpId != null and searchCdGrpId != ""'>
+            AND CD.CD_GRP_ID = #{searchCdGrpId}
+        </if>
+        <if test='searchCdId != null and searchCdId != ""'>
+            AND UPPER(CD.CD_ID) LIKE CONCAT('%', UPPER(#{searchCdId}), '%')
+        </if>
+        <if test='searchCdValue != null and searchCdValue != ""'>
+            AND UPPER(CD.CD_VALUE) LIKE CONCAT('%', UPPER(#{searchCdValue}), '%')
+        </if>
+		<choose>
+            <when test="sortModel != null and sortModel.size() > 0">
+                <trim prefix="ORDER BY" suffixOverrides=",">
+                    <foreach collection="sortModel" item="s" separator=",">
+                        <choose>
+                            <when test='s.colId == "GRP_NM"'>GRP_NM</when>
+                            <when test='s.colId == "CD_ID"'>CD_ID</when>
+                            <when test='s.colId == "CD_VALUE"'>CD_VALUE</when>
+                            <when test='s.colId == "CD_DESC"'>CD_DESC</when>
+                            <when test='s.colId == "VIEW_SEQ"'>VIEW_SEQ</when>
+                            <when test='s.colId == "FRST_REG_DTM"'>FRST_REG_DTM</when>
+                            <when test='s.colId == "FRST_REG_ID"'>FRST_REG_ID</when>
+                            <when test='s.colId == "LAST_UPD_DTM"'>LAST_UPD_DTM</when>
+                            <when test='s.colId == "LAST_UPD_ID"'>LAST_UPD_ID</when>
+                        </choose>
+                        <choose>
+                            <when test='s.sort == "asc"'>ASC</when>
+                            <otherwise>DESC</otherwise>
+                        </choose>
+                    </foreach>
+                </trim>
+            </when>
+            <otherwise>
+               ORDER BY GRP_NM, CD_ID
+            </otherwise>
+        </choose>
+		LIMIT #{pageSize} OFFSET #{startIndex}
+    </select>
+
+    <select id="selectCodeIdCount" resultType="int" parameterType="map">
+		SELECT
+			COUNT(*)
+		FROM 
+			CODE
+		WHERE USE_YN = 'Y'
+        <if test='codeList != null and codeList.size() > 0'>
+            AND (
+            <foreach collection="codeList" item="cd" separator="OR">
+                (
+                    CD_GRP_ID = #{cd.cdGrpId}
+                AND UPPER(CD_ID) = UPPER(#{cd.cdId})
+                )
+            </foreach>
+            )
+        </if>
+	</select>
+
+    <select id="selectCodeViewSeqCount" resultType="int" parameterType="map">
+		SELECT
+			COUNT(*)
+		FROM 
+			CODE
+		WHERE USE_YN = 'Y'
+         AND CD_GRP_ID = #{cdGrpId}
+        <if test='codeList != null and codeList.size() > 0'>
+            AND CD_ID NOT IN (
+            <foreach collection="codeList" item="cd" separator=","> #{cd.cdId} </foreach>
+            )
+            AND VIEW_SEQ IN (
+            <foreach collection="codeList" item="cd" separator=","> #{cd.viewSeq} </foreach>
+            )
+        </if>
+	</select>
+
+    <insert id="insertCode" parameterType="map">
+        INSERT INTO CODE
+            (
+                CD_GRP_ID
+                , CD_ID
+                , CD_VALUE
+                , CD_DESC
+                , VIEW_SEQ
+                , USE_YN
+                , FRST_REG_ID
+                , FRST_REG_DTM
+                , LAST_UPD_ID
+                , LAST_UPD_DTM
+            ) 
+        VALUES
+            (
+                #{cdGrpId}
+                , #{cdId}
+                , #{cdValue}
+                , #{cdDesc}
+                , (SELECT IFNULL(SEQ, 0) + 1 
+                    FROM (
+                        SELECT MAX(VIEW_SEQ) AS SEQ 
+                        FROM CODE 
+                        WHERE CD_GRP_ID = #{cdGrpId} 
+                        AND USE_YN = 'Y' 
+                        ) A 
+                )
+                , 'Y'
+                , #{userId}
+                , NOW()
+                , #{userId}
+                , NOW() 
+            )
+    </insert>
+
+    <update id="updateCdId" parameterType="map">
+        UPDATE CODE
+           SET CD_ID = #{cdId}
+             , LAST_UPD_ID = #{userId}
+             , LAST_UPD_DTM = now()
+         WHERE CD_GRP_ID =#{cdGrpId}
+           AND CD_ID = #{orgCdId}
+           AND USE_YN = 'Y' 
+    </update>
+
+    <update id="updateCode" parameterType="map">
+        UPDATE CODE
+           SET CD_VALUE = #{cdValue}
+             , CD_DESC = #{cdDesc}
+             , VIEW_SEQ = #{viewSeq}
+             , LAST_UPD_ID = #{userId}
+             , LAST_UPD_DTM = now()
+         WHERE CD_GRP_ID =#{cdGrpId}
+           AND CD_ID = #{cdId}
+           AND USE_YN = 'Y' 
+    </update>
+
+    <update id="updateCodeUseYn" parameterType="map">
+        UPDATE CODE
+           SET USE_YN = 'N'
+             , LAST_UPD_ID = #{userId}
+             , LAST_UPD_DTM = now()
+         WHERE CD_GRP_ID =#{cdGrpId}
+         <if test='cdId != null and cdId != ""'>
+           AND CD_ID = #{cdId}
+         </if>
+           AND USE_YN = 'Y' 
+    </update>
+
+    <select id="codeGroupWithCodeCount" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM CODE
+        WHERE CD_GRP_ID = #{cdGrpId} AND USE_YN = 'Y'
+    </select>
+</mapper>
