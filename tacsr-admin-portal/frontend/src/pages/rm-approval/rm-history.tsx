@@ -64,15 +64,21 @@ const RmHistory: React.FC = () => {
       },
       {
         field: "rmTypNm",
-        headerName: "RM 승인 구분",
+        headerName: "RM 유형",
         sortable: true,
         filter: true,
       },
       {
-        field: "rmStatCd",
+        field: "rmStatNm",
         headerName: "RM 상태",
         sortable: true,
         filter: true,
+        cellClass: (params) =>
+          params.value === "성공"
+            ? "color-positive"
+            : params.value === "실패"
+            ? "color-negative"
+            : "",
       },
       {
         field: "rmAprvId",
@@ -108,7 +114,7 @@ const RmHistory: React.FC = () => {
             <Selectbox
               labelClass="mu-search-label"
               className="mu-search-item"
-              label={"RM 구분"}
+              label={"RM 유형"}
               options={codeStore.codes["RM_TYP_CD"]}
               autoWidth
               optionAll

@@ -27,6 +27,8 @@ const RmApproval: React.FC = () => {
     setSearchValue,
     oprrId,
     setOprrId,
+    oprrDisabled,
+    setOprrDisabled,
     rmTypeCd,
     setRmTypeCd,
     dateRange,
@@ -127,7 +129,7 @@ const RmApproval: React.FC = () => {
         filter: true,
       },
     ],
-    []
+    [],
   );
 
   return (
@@ -198,12 +200,20 @@ const RmApproval: React.FC = () => {
             />
             <Selectbox
               labelClass="mu-search-label"
-              label={"RM 구분"}
+              label={"RM 유형"}
               options={(codeStore?.codes?.["RM_TYP_CD"] ?? []).filter(
-                (o) => !["R004", "R005"].includes(o.value)
+                (o) => !["R004", "R005"].includes(o.value),
               )}
               value={rmTypeCd}
-              onOptionSelect={(e: SelectboxOption) => setRmTypeCd(e.value)}
+              onOptionSelect={(e: SelectboxOption) => {
+                setRmTypeCd(e.value);
+                if (e.value === "R002") {
+                  setOprrId("");
+                  setOprrDisabled(true);
+                } else {
+                  setOprrDisabled(false);
+                }
+              }}
             />
             <Input
               label={"작업자 ID"}
@@ -212,6 +222,7 @@ const RmApproval: React.FC = () => {
               placeholder="입력해주세요."
               type={"text"}
               value={oprrId}
+              disabled={oprrDisabled}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 setOprrId(e.target.value)
               }

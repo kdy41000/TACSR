@@ -1,4 +1,10 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  useMemo,
+} from "react";
 import { Modal } from "../../../components/modal";
 import { SearchWrapper, Button, Input } from "../../../components/ui";
 import { DataGrid } from "../../../components/data-grid";
@@ -7,6 +13,7 @@ import { SplitPane } from "../../../components/ui";
 import { TreeNode } from "../../../types";
 import { $axios } from "../../../api";
 import { useActionLogger } from "../../../hooks/action-logger";
+import { useModal } from "../../../hooks/modal";
 
 interface SelectedDevice {
   id: string;
@@ -28,13 +35,14 @@ const SearchDeviceModal: React.FC<SearchDeviceModalProps> = ({
   onConfirm,
   selectedDevices: initialSelectedDevices = [],
 }) => {
+  const { alert } = useModal();
   const [expandedKeys, setExpandedKeys] = useState<React.Key[]>([]);
   const [allTreeData, setAllTreeData] = useState<TreeNode[]>([]);
   const [filteredTreeData, setFilteredTreeData] = useState<TreeNode[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [deviceName, setDeviceName] = useState<string>("");
   const [selectedDevices, setSelectedDevices] = useState<SelectedDevice[]>([]);
-  const [selectedIndices, setSelectedIndices] = useState<number[]>([]);
+  const [selectedIndices, setSelectedIndices] = useState<string[]>([]);
   const hasInitialized = useRef<boolean>(false);
   const { action } = useActionLogger();
 
@@ -73,14 +81,14 @@ const SearchDeviceModal: React.FC<SearchDeviceModalProps> = ({
       }
       return null;
     },
-    []
+    [],
   );
 
   const findNodePath = useCallback(
     (
       nodes: TreeNode[],
       targetKey: React.Key,
-      path: TreeNode[] = []
+      path: TreeNode[] = [],
     ): TreeNode[] | null => {
       for (const node of nodes) {
         const newPath = [...path, node];
@@ -94,12 +102,12 @@ const SearchDeviceModal: React.FC<SearchDeviceModalProps> = ({
       }
       return null;
     },
-    []
+    [],
   );
 
   const createDeviceNameFromPath = useCallback((path: TreeNode[]): string => {
     const titles = path.map((node) =>
-      typeof node.title === "string" ? node.title : String(node.title || "")
+      typeof node.title === "string" ? node.title : String(node.title || ""),
     );
 
     const filteredTitles = titles.filter((title) => title !== "전체");
@@ -149,14 +157,14 @@ const SearchDeviceModal: React.FC<SearchDeviceModalProps> = ({
 
       return filterNodes(treeData);
     },
-    []
+    [],
   );
 
   const buildTreeWithRootNode = useCallback(
     (apiTreeData: any[]): TreeNode[] => {
       const convertToTreeNode = (
         items: any[],
-        depth: number = 1
+        depth: number = 1,
       ): TreeNode[] => {
         return items.map((item) => ({
           key: item.key,
@@ -182,7 +190,7 @@ const SearchDeviceModal: React.FC<SearchDeviceModalProps> = ({
 
       return [rootNode];
     },
-    []
+    [],
   );
 
   const fetchDeviceTree = async () => {
@@ -275,11 +283,12 @@ const SearchDeviceModal: React.FC<SearchDeviceModalProps> = ({
         handleSearch();
       }
     },
-    [handleSearch]
+    [handleSearch],
   );
 
   const handleTreeDoubleClick = useCallback(
     (nodeKey: React.Key) => {
+      if (nodeKey === "root_all") return;
       const nodePath = findNodePath(allTreeData, nodeKey);
       if (nodePath) {
         const deviceName = createDeviceNameFromPath(nodePath);
@@ -287,7 +296,7 @@ const SearchDeviceModal: React.FC<SearchDeviceModalProps> = ({
         const clickedNode = nodePath[nodePath.length - 1];
 
         const isAlreadyAdded = selectedDevices.some(
-          (device) => device.id === deviceId
+          (device) => device.id === deviceId,
         );
         if (!isAlreadyAdded) {
           const newDevice = {
@@ -303,11 +312,11 @@ const SearchDeviceModal: React.FC<SearchDeviceModalProps> = ({
         }
       }
     },
-    [allTreeData, findNodePath, createDeviceNameFromPath, selectedDevices]
+    [allTreeData, findNodePath, createDeviceNameFromPath, selectedDevices],
   );
 
   const handleSelectionChange = useCallback((selectedRows: any[]) => {
-    const indices = selectedRows.map((row) => row.rowIndex);
+    const indices = selectedRows.map((row) => row.id);
     setSelectedIndices(indices);
   }, []);
 
@@ -316,8 +325,11 @@ const SearchDeviceModal: React.FC<SearchDeviceModalProps> = ({
       alert("삭제할 항목을 선택해주세요.");
       return;
     }
+    // const updatedDevices = selectedDevices.filter(
+    //   (_, index) => !selectedIndices.includes(index)
+    // );
     const updatedDevices = selectedDevices.filter(
-      (_, index) => !selectedIndices.includes(index)
+      (device) => !selectedIndices.includes(device.id),
     );
     setSelectedDevices(updatedDevices);
     setSelectedIndices([]);
@@ -329,6 +341,16 @@ const SearchDeviceModal: React.FC<SearchDeviceModalProps> = ({
     }
     onClose();
   };
+
+  const gridRowData = useMemo(
+    () =>
+      selectedDevices.map((device, index) => ({
+        id: device.id,
+        name: device.name,
+        rowIndex: index,
+      })),
+    [selectedDevices],
+  );
 
   return (
     <Modal
@@ -397,11 +419,7 @@ const SearchDeviceModal: React.FC<SearchDeviceModalProps> = ({
                 width: 360,
               },
             ]}
-            rowData={selectedDevices.map((device, index) => ({
-              id: device.id,
-              name: device.name,
-              rowIndex: index,
-            }))}
+            rowData={gridRowData}
           />
         </SplitPane>
       </div>

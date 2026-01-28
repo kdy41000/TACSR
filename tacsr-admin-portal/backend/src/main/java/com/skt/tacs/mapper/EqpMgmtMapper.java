@@ -24,4 +24,8 @@ public interface EqpMgmtMapper {
     Integer deleteEqpApiKeys(Map<String, Object> param);
 
     List<CamelCaseMap> selectEqpListByIp(Map<String, Object> param);
+
+    Integer selectEmsMqConfCount(Map<String, Object> param);
+
+    Integer updateEmsMqConfIp(Map<String, Object> param);
 }

@@ -1,15 +1,21 @@
 import { useState, useCallback, useEffect } from "react";
 import { $axios } from "../../../api";
 import { useGridData } from "../../../hooks/data-grid";
-import { DateRange, SortModelItem } from "../../../types";
+import { ApiRes, DateRange, SortModelItem } from "../../../types";
 import { useCommonStore, useLoadingStore } from "../../../store";
 import dayjs from "dayjs";
 import { downloadExcel, getEmsExpStatCds, getTodayRange } from "../../../utils";
 import { useModal } from "../../../hooks/modal";
 import { useActionLogger } from "../../../hooks/action-logger";
+import {
+  DownloadExcelTangoHistory,
+  TangoHistoryList,
+} from "../types/work-list-payload";
+import { useLocation } from "react-router-dom";
 
 export const useTangoHistory = () => {
   const { alert } = useModal();
+  const location = useLocation();
   const codeStore = useCommonStore();
   const { setLoading } = useLoadingStore();
   const [isCodeLoaded, setIsCodeLoaded] = useState(false);
@@ -17,7 +23,7 @@ export const useTangoHistory = () => {
   const [isMessageReceived, setIsMessageReceived] = useState(false);
   const [dateRange, setDateRange] = useState<DateRange>(() => getTodayRange());
   const [searchEmsExpStatCd, setSearchEmsExpStatCd] = useState<string | null>(
-    ""
+    "",
   );
   const [searchDomainCd, setSearchDomainCd] = useState<string | null>("");
 
@@ -46,7 +52,7 @@ export const useTangoHistory = () => {
       alert("조회 범위가 잘못되었습니다.");
       return;
     }
-    const params = {
+    const params: TangoHistoryList = {
       ...getGridParams(sort),
       searchEmsExpStatCds:
         searchEmsExpStatCd != null
@@ -60,9 +66,9 @@ export const useTangoHistory = () => {
     action("list", params, async () => {
       try {
         setIsLoading(true);
-        const response = await $axios.post(
+        const response = await $axios.post<ApiRes>(
           "/workList/tangoHistoryList",
-          params
+          params,
         );
         if (response.data.success) {
           setRowData(response.data.result.items);
@@ -84,7 +90,7 @@ export const useTangoHistory = () => {
   };
 
   const handleDataExcelDownload = async () => {
-    const params = {
+    const params: DownloadExcelTangoHistory = {
       searchEmsExpStatCds:
         searchEmsExpStatCd != null
           ? getEmsExpStatCds(searchEmsExpStatCd)
@@ -98,7 +104,7 @@ export const useTangoHistory = () => {
       await downloadExcel(
         "/workList/downloadExcelTangoHistory",
         params,
-        setLoading
+        setLoading,
       )
         .then(() => console.log("다운로드 완료"))
         .catch(() => console.log("다운로드 실패"));
@@ -110,7 +116,7 @@ export const useTangoHistory = () => {
       handleSortChange(sortModel);
       await fetchData(sortModel);
     },
-    [handleSortChange]
+    [handleSortChange],
   );
 
   useEffect(() => {
@@ -125,7 +131,6 @@ export const useTangoHistory = () => {
 
   useEffect(() => {
     if (!isPopup) return;
-    setLoading(true);
     window.opener?.postMessage({ type: "READY" }, window.location.origin);
 
     const handleMessage = (event: MessageEvent) => {
@@ -147,10 +152,9 @@ export const useTangoHistory = () => {
   }, []);
 
   useEffect(() => {
-    if (isPopup && isMessageReceived) {
-      handleSearch();
-    }
-  }, [isMessageReceived]);
+    if (!isPopup) return;
+    handleSearch();
+  }, [isMessageReceived, location.pathname]);
 
   useEffect(() => {
     if (!isPopup && isCodeLoaded) {

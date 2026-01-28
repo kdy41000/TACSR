@@ -6,6 +6,14 @@ import { useModal } from "../../../hooks/modal";
 import { useCommonStore, useLoadingStore } from "../../../store";
 import { downloadExcel } from "../../../utils";
 import { ApikeyInfo } from "../../apikey/types/apikey-info";
+import {
+  DeleteKey,
+  DownloadExcelSystemList,
+  MakeKey,
+  SystemList,
+  UpdateExpFuncUseYn,
+} from "../types/system-payload";
+import { ApiRes } from "../../../types";
 
 export const useSystemMgmt = () => {
   const { alert, confirm, confirmDelete } = useModal();
@@ -21,7 +29,7 @@ export const useSystemMgmt = () => {
   const [searchEqpInfo, setSearchEqpInfo] = useState<string>("");
   const [searchConnYn, setSearchConnYn] = useState<string | null>("");
   const [searchExpFuncUseYn, setSearchExpFuncUseYn] = useState<string | null>(
-    ""
+    "",
   );
   const [queueData, setQueueData] = useState<any>();
   const [historyData, setHistoryData] = useState<any>();
@@ -49,7 +57,7 @@ export const useSystemMgmt = () => {
 
   const fetchData = useCallback(
     async (sort = sorting, page = pagination) => {
-      const params = {
+      const params: SystemList = {
         ...getGridParams(sort, page),
         searchMtsoId,
         searchEqpClId,
@@ -60,7 +68,10 @@ export const useSystemMgmt = () => {
       action("list", params, async () => {
         try {
           setIsLoading(true);
-          const response = await $axios.post("/system/systemList", params);
+          const response = await $axios.post<ApiRes>(
+            "/system/systemList",
+            params,
+          );
           if (response.data.success) {
             setRowData(response.data.result.items);
             setTotalCount(response.data.result.totalCount);
@@ -87,7 +98,7 @@ export const useSystemMgmt = () => {
       setRowData,
       setTotalCount,
       setTimestamp,
-    ]
+    ],
   );
 
   const handleSearch = useCallback(async () => {
@@ -97,7 +108,7 @@ export const useSystemMgmt = () => {
   }, [fetchData, setResetGrid, sorting]);
 
   const handleDataExcelDownload = useCallback(() => {
-    const params = {
+    const params: DownloadExcelSystemList = {
       searchMtsoId,
       searchEqpClId,
       searchEqpInfo,
@@ -122,7 +133,7 @@ export const useSystemMgmt = () => {
       setHistoryData({ eqpId: row.eqpId, repIpAddr: row.repIpAddr });
       historyModal.open();
     },
-    [historyModal]
+    [historyModal],
   );
 
   const handleExpFuncUseYnChange = useCallback(
@@ -130,17 +141,17 @@ export const useSystemMgmt = () => {
       rowId: string,
       columnId: string,
       value: any,
-      rowIdKey: string = "eqpId"
+      rowIdKey: string = "eqpId",
     ) => {
       setRowData((prev) => {
         const newData = prev.map((r) => {
           return r[rowIdKey] === rowId ? { ...r, [columnId]: value } : r;
         });
         const newCurRow = newData.find((r) => r[rowIdKey] === rowId);
-        const updateExpFuncUseYn = async (param: any) => {
-          const response = await $axios.post(
+        const updateExpFuncUseYn = async (param: UpdateExpFuncUseYn) => {
+          const response = await $axios.post<ApiRes>(
             "/system/updateExpFuncUseYn",
-            param
+            param,
           );
           if (response.data.success && response.data.result) {
             alert("작업전송 상태가 변경 되었습니다.");
@@ -156,7 +167,7 @@ export const useSystemMgmt = () => {
         return newData;
       });
     },
-    [setRowData, alert, action, fetchData]
+    [setRowData, alert, action, fetchData],
   );
 
   const handleOpenQueueModal = useCallback(
@@ -164,23 +175,21 @@ export const useSystemMgmt = () => {
       setQueueData(payload);
       queueNmModal.open();
     },
-    [queueNmModal]
+    [queueNmModal],
   );
 
   const handleOnMakeKey = useCallback(
     async (payload: any) => {
       const ok = await confirm(
-        "[" +
-          payload.repIpAddr +
-          "] 연동키 발급 시점 부터 작업, RM 정보는 연동 됩니다."
+        `[${payload.repIpAddr}] 연동키 발급 시점 부터 작업, RM 정보는 연동 됩니다.`,
       );
       if (!ok) return;
-      const params = {
+      const params: MakeKey = {
         eqpId: payload.eqpId,
         repIpAddr: payload.repIpAddr,
       };
       action("insert", params, async () => {
-        const response = await $axios.post("/system/makeKey", params);
+        const response = await $axios.post<ApiRes>("/system/makeKey", params);
         if (response.data.success && response.data.result) {
           alert("발급 되었습니다.");
           fetchData();
@@ -189,37 +198,33 @@ export const useSystemMgmt = () => {
         }
       });
     },
-    [action, confirm, alert, fetchData]
+    [action, confirm, alert, fetchData],
   );
 
   const handleDelete = useCallback(
     async (payload: any) => {
       const ok = await confirmDelete(
-        "[" +
-          payload.eqpId +
-          "]" +
-          payload.eqpNm +
-          "(" +
-          payload.repIpAddr +
-          ")"
+        `[${payload.eqpId}]${payload.eqpNm}(${payload.repIpAddr})`,
       );
       if (!ok) return;
-      const params = {
+      const params: DeleteKey = {
         eqpId: payload.eqpId,
         workMqNm: payload.workMqNm,
         realMqNm: payload.realMqNm,
       };
       action("delete", params, async () => {
-        const response = await $axios.post("/system/deleteKey", params);
+        const response = await $axios.post<ApiRes>("/system/deleteKey", params);
         if (response.data.success && response.data.result) {
-          alert("삭제 되었습니다.");
+          alert(
+            "Queue, DB 삭제처리 / API키 비활성화 상태변경이 완료되었습니다.",
+          );
           fetchData();
         } else {
           alert("오류가 발생하였습니다.");
         }
       });
     },
-    [action, confirmDelete, alert, fetchData]
+    [action, confirmDelete, alert, fetchData],
   );
 
   const handleOpenModifyModal = useCallback(
@@ -231,13 +236,16 @@ export const useSystemMgmt = () => {
       }
       modifyModal.open();
     },
-    [modifyModal]
+    [modifyModal],
   );
 
   const handelOnCreate = useCallback(
     async (payload: any) => {
       action("insert", payload, async () => {
-        const response = await $axios.post("/apiKey/apiKeyCreate", payload);
+        const response = await $axios.post<ApiRes>(
+          "/apiKey/apiKeyCreate",
+          payload,
+        );
         if (response.data.success) {
           if (response.data.result === -100) {
             alert("API Key는 2개까지 생성 가능 합니다.");
@@ -253,7 +261,7 @@ export const useSystemMgmt = () => {
         }
       });
     },
-    [action, alert, fetchData, modifyModal]
+    [action, alert, fetchData, modifyModal],
   );
 
   const handleModify = useCallback(
@@ -262,7 +270,7 @@ export const useSystemMgmt = () => {
       delete param.status;
       if (status === "C") handelOnCreate(param);
     },
-    [handelOnCreate]
+    [handelOnCreate],
   );
 
   const handleOpenApiKeyModal = useCallback(
@@ -277,7 +285,7 @@ export const useSystemMgmt = () => {
       setApiKeyInfo(parsed);
       apiKeyModal.open();
     },
-    [apiKeyModal]
+    [apiKeyModal],
   );
 
   return {

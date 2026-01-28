@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Button, Checkbox, Input, Radio } from "../components/ui";
 import { useAuthStore, useLoadingStore, useMenuStore } from "../store";
 import { useModal } from "../hooks/modal";
+import { ApiRes, LoginCheck } from "../types";
 
 const tmpCookieName: string = "_tacsLoginUserId";
 
@@ -52,7 +53,13 @@ const Login: React.FC = () => {
     }
 
     try {
-      const checkRes = await axios.post("/api/login/loginCheck", { userId });
+      const params: LoginCheck = {
+        userId,
+      };
+      const checkRes = await axios.post<ApiRes>(
+        "/api/login/loginCheck",
+        params
+      );
       if (!checkRes.data.result) {
         if (!(await confirm("기존 접속을 끊고 다시 접속 하시겠습니까?")))
           return;

@@ -133,4 +133,16 @@ public class ApiKeyController {
             return ApiResponse.fail();
         }
     }
+
+    @PostMapping("/apiKeyRestore")
+    public ApiResponse<?> apiKeyRestore(@RequestBody Map<String, Object> param, HttpServletRequest request) {
+        var validator = ParamValidator.of(param);
+        validator.rule("mgrId", String.class);
+        validator.validate();
+        try {
+            return ApiResponse.ok(apiKeyService.apiKeyRestore(param, request));
+        } catch (Exception e) {
+            return ApiResponse.fail();
+        }
+    }
 }

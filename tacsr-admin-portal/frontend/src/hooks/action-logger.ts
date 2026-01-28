@@ -1,6 +1,6 @@
 import { useLocation } from "react-router-dom";
 import { useBreadcrumbs } from "./breadcrumbs";
-import { ActionType } from "../types";
+import { ActionType, MenuAccess } from "../types";
 import { $axios } from "../api";
 
 export const useActionLogger = () => {
@@ -18,7 +18,7 @@ export const useActionLogger = () => {
       actionType,
       searchValue: JSON.stringify(searchValue),
     };
-    await $axios.post("/menu/access", params);
+    await $axios.post("/menu/access", params as MenuAccess);
     fn();
   };
 

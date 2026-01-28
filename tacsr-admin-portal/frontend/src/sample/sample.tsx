@@ -27,6 +27,7 @@ const Sample: React.FC = () => {
   const { setLoading } = useLoadingStore();
   const [sampleInput, setSampleInput] = useState<string>("");
   const [mqAutoResult, setMqAutoResult] = useState<string>("");
+  const [mqReCreateResult, setMqReCreateResult] = useState<string>("");
   const [sampleSelect, setSampleSelect] = useState<string | null>("sample-1");
   const [sampleSelectFilter, setSampleSelectFilter] =
     useState<string>("sample-1");
@@ -91,7 +92,7 @@ const Sample: React.FC = () => {
         cellStyle: { textAlign: "center" },
       },
     ],
-    []
+    [],
   );
   //
   const firstModal = useModal();
@@ -142,8 +143,45 @@ const Sample: React.FC = () => {
     }
   };
 
+  const handleReCreateMqAuto = async () => {
+    const res = await $axios.post("/sample/recreateQuorumQueues");
+    console.log("result::", res);
+    if (res.data.result && res.data.result.success) {
+      const jsonString = JSON.stringify(res.data.result?.result, null, 2);
+      setMqReCreateResult(jsonString);
+      alert("완료 되었습니다.");
+    }
+  };
+
   return (
     <>
+      <table className="mu-formbox">
+        <thead>
+          <tr>
+            <th>
+              EMS MQ 삭제 후 재생성
+              <Tooltip
+                contents={
+                  "연동EMS관리의 발급된 Queue를 추출하여 삭제 후 재생성합니다."
+                }
+              />
+            </th>
+            <td>
+              <Textarea
+                value={mqReCreateResult}
+                onChange={(e: string) => setMqReCreateResult(e)}
+                rows={5}
+                readOnly
+              />
+              <Button
+                label={"재생성"}
+                variant={"primary"}
+                onClick={handleReCreateMqAuto}
+              />
+            </td>
+          </tr>
+        </thead>
+      </table>
       <table className="mu-formbox">
         <thead>
           <tr>

@@ -1,20 +1,10 @@
 package com.skt.tacs.common.utils;
 
 import java.io.UnsupportedEncodingException;
-import java.security.InvalidAlgorithmParameterException;
-import java.security.InvalidKeyException;
 import java.security.Key;
 import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 
-import javax.crypto.BadPaddingException;
-import javax.crypto.Cipher;
-import javax.crypto.IllegalBlockSizeException;
-import javax.crypto.NoSuchPaddingException;
-import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
-
-import org.apache.commons.codec.binary.Base64;
 
 public class EncryptUtil {
     private final String iv;
@@ -40,50 +30,6 @@ public class EncryptUtil {
         SecretKeySpec keySpec = new SecretKeySpec(keyBytes, "AES");
 
         this.keySpec = keySpec;
-    }
-
-    /**
-     * 암호화
-     * 
-     * @param str
-     * @return
-     * @throws java.io.UnsupportedEncodingException
-     * @throws NoSuchAlgorithmException
-     * @throws NoSuchPaddingException
-     * @throws InvalidKeyException
-     * @throws InvalidAlgorithmParameterException
-     * @throws IllegalBlockSizeException
-     * @throws BadPaddingException
-     */
-    public String encrypt(final String str) throws java.io.UnsupportedEncodingException, NoSuchAlgorithmException,
-            NoSuchPaddingException, InvalidKeyException,
-            InvalidAlgorithmParameterException, IllegalBlockSizeException, BadPaddingException {
-        Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-        cipher.init(Cipher.ENCRYPT_MODE, keySpec, new IvParameterSpec(iv.getBytes("UTF-8")));
-        byte[] encrypted = cipher.doFinal(str.getBytes("UTF-8"));
-        return new String(Base64.encodeBase64(encrypted), "UTF-8");
-    }
-
-    /**
-     * 복호화
-     * 
-     * @param str
-     * @return
-     * @throws java.io.UnsupportedEncodingException
-     * @throws NoSuchAlgorithmException
-     * @throws NoSuchPaddingException
-     * @throws InvalidKeyException
-     * @throws InvalidAlgorithmParameterException
-     * @throws IllegalBlockSizeException
-     * @throws BadPaddingException
-     */
-    public String decrypt(final String str) throws java.io.UnsupportedEncodingException, NoSuchAlgorithmException,
-            NoSuchPaddingException, InvalidKeyException,
-            InvalidAlgorithmParameterException, IllegalBlockSizeException, BadPaddingException {
-        Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-        cipher.init(Cipher.DECRYPT_MODE, keySpec, new IvParameterSpec(iv.getBytes("UTF-8")));
-        byte[] byteStr = Base64.decodeBase64(str.getBytes("UTF-8"));
-        return new String(cipher.doFinal(byteStr), "UTF-8");
     }
 
     public static String getEncryptSha256(String contents) throws Exception {

@@ -5,5 +5,6 @@ export {
   formatDateByType,
   toLocalDate,
   getTodayRange,
+  toYYYYMMDDHHmm,
   getEmsExpStatCds,
 } from "./utils";

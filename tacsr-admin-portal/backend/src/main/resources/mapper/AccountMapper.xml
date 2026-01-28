@@ -29,6 +29,14 @@
 			<when test='searchType == "menu" and searchValue != ""'>
 				AND TSWL.MENU_NAME LIKE CONCAT('%',#{searchValue},'%')
 			</when>
+            <when test='searchType == "searchAct" and searchValue != ""'>
+                <if test='searchValue == "-"'>
+                    AND TSWL.SEARCH_ACT IS NULL
+                </if>
+                <if test='searchValue != "-"'>
+				    AND TSWL.SEARCH_ACT LIKE CONCAT('%',#{searchValue},'%')
+                </if>
+			</when>
 		</choose>
 	</select>
 
@@ -77,6 +85,14 @@
 			</when>
 			<when test='searchType == "menu" and searchValue != ""'>
 				AND TSWL.MENU_NAME LIKE CONCAT('%',#{searchValue},'%')
+			</when>
+            <when test='searchType == "searchAct" and searchValue != ""'>
+                <if test='searchValue == "-"'>
+                    AND TSWL.SEARCH_ACT IS NULL
+                </if>
+                <if test='searchValue != "-"'>
+				    AND TSWL.SEARCH_ACT LIKE CONCAT('%',#{searchValue},'%')
+                </if>
 			</when>
 		</choose>
 		<choose>
@@ -194,7 +210,7 @@
 		    		LOG.IP_ADDR,
 		    	</when>
 		    	<otherwise>
-		    		'-' AS IP,
+		    		'-' AS IP_ADDR,
 		    	</otherwise>
 		    </choose>
 		    COUNT(*) AS CNT
@@ -262,16 +278,19 @@
                 </trim>
             </when>
             <otherwise>
-                ORDER BY CNT DESC
+                ORDER BY
                 <if test='dateType == "hour"'>
-                   , DATE_FORMAT(LOG.EVNT_DTM, '%Y-%m-%d %H') DESC
+                    DATE_FORMAT(LOG.EVNT_DTM, '%Y-%m-%d %H') DESC
                 </if>
                 <if test='dateType == "day"'>
-                   , DATE_FORMAT(LOG.EVNT_DTM, '%Y-%m-%d') DESC
+                    DATE_FORMAT(LOG.EVNT_DTM, '%Y-%m-%d') DESC
                 </if>
                 <if test='dateType == "month"'>
-                   , DATE_FORMAT(LOG.EVNT_DTM, '%Y-%m') DESC
+                    DATE_FORMAT(LOG.EVNT_DTM, '%Y-%m') DESC
                 </if>
+                , USER_ID_NAME DESC
+                , MENU_NAME DESC
+                , IP_ADDR DESC
             </otherwise>
         </choose>
         LIMIT #{pageSize} OFFSET #{startIndex}
@@ -303,7 +322,10 @@
                     AND DATEDIFF(NOW(), LAST_LOGGIN_TIME) <![CDATA[<]]> 90
                 </when>
                 <when test='passYn == "N"'>
-                    AND DATEDIFF(NOW(), LAST_LOGGIN_TIME) <![CDATA[>]]> 90
+                    AND (
+                        DATEDIFF(NOW(), LAST_LOGGIN_TIME) <![CDATA[>=]]> 90
+                        OR LAST_LOGGIN_TIME IS NULL
+                    )
                 </when>
 			</choose>
     </select>
@@ -363,7 +385,10 @@
                 AND DATEDIFF(NOW(), au.LAST_LOGGIN_TIME) <![CDATA[<]]> 90
             </when>
             <when test='passYn == "N"'>
-                AND DATEDIFF(NOW(), au.LAST_LOGGIN_TIME) <![CDATA[>]]> 90
+                AND (
+                    DATEDIFF(NOW(), au.LAST_LOGGIN_TIME) <![CDATA[>=]]> 90
+                    OR au.LAST_LOGGIN_TIME IS NULL
+                )
             </when>
         </choose>
         <choose>

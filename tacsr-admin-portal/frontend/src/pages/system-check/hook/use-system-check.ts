@@ -3,6 +3,8 @@ import { $axios } from "../../../api";
 import { useModal } from "../../../hooks/modal";
 import { useCommonStore } from "../../../store";
 import { SystemCheckDetailInfo } from "../types/detail-info";
+import { GetDetailInfo, RequestApi } from "../types/system-check-payload";
+import { ApiRes, RestUtilRes } from "../../../types";
 
 export const useSystemCheck = () => {
   const { alert } = useModal();
@@ -39,9 +41,13 @@ export const useSystemCheck = () => {
     setInputPwd("");
     setUserPwdEx("");
     setUserPwd("");
-    const response = await $axios.post("/systemCheck/getDetailInfo", {
+    const params: GetDetailInfo = {
       cdId: host,
-    });
+    };
+    const response = await $axios.post<ApiRes>(
+      "/systemCheck/getDetailInfo",
+      params
+    );
     if (response.data.success) {
       setDetailInfo(response.data.result);
       if (response.data.result?.defaultLoginId)
@@ -132,7 +138,7 @@ export const useSystemCheck = () => {
     const hostUrl = detailInfo?.url;
     const systemId = detailInfo?.systemId;
     const token = tokenId.replace(/"/g, "");
-    const param = { url: "" as string, body: {} as any };
+    const param: RequestApi = { url: "" as string, body: {} as any };
     if (flag === "SSO_LOGIN") {
       param.url = `${hostUrl}/tango-common-sso/sso/login`;
       param.body.systmId = systemId;
@@ -149,7 +155,10 @@ export const useSystemCheck = () => {
       param.body.tokenId = token;
     }
 
-    const res = await $axios.post("/systemCheck/requestApi", param);
+    const res = await $axios.post<RestUtilRes>(
+      "/systemCheck/requestApi",
+      param
+    );
     if (res.data.resultStatusCode === 200) {
       const jsonStr = JSON.stringify(res.data.map, null, 2);
       if (flag === "SSO_LOGIN") setSsoLoginRes(jsonStr);

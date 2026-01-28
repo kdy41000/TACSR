@@ -13,12 +13,13 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
   onClose,
   apiKeyInfo = [],
 }) => {
+  console.log("apiKeyInfo=>", apiKeyInfo);
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
       zIndex={1000}
-      width={1000}
+      width={1500}
       title={"API키"}
       bodyStyle={{
         maxHeight: "calc(100vh - 200px)",
@@ -35,9 +36,13 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
           <table className="mu-formbox">
             <colgroup>
               <col style={{ width: "10%" }} />
-              <col style={{ width: "60%" }} />
+              <col style={{ width: "40%" }} />
               <col style={{ width: "15%" }} />
-              <col style={{ width: "25%" }} />
+              <col style={{ width: "15%" }} />
+              <col style={{ width: "10%" }} />
+              <col style={{ width: "10%" }} />
+              <col style={{ width: "10%" }} />
+              <col style={{ width: "10%" }} />
             </colgroup>
             <thead>
               {apiKeyInfo.length > 0 ? (
@@ -50,6 +55,14 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
                     <th>TTL 만료일</th>
                     <td>
                       <span>{item.ttlExpDtm || "-"}</span>
+                    </td>
+                    <th>활성상태</th>
+                    <td>
+                      <span>{item.activeYn || "-"}</span>
+                    </td>
+                    <th>삭제상태</th>
+                    <td>
+                      <span>{item.delYn || "-"}</span>
                     </td>
                   </tr>
                 ))

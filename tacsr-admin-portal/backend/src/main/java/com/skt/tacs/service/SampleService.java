@@ -276,4 +276,91 @@ public class SampleService {
             "fail", fail
         ));
     }
+
+    public ApiResponse<?> recreateQuorumQueues() {
+        var lists = sampleMapper.selectExistsEmsMqList();
+        if (lists == null || lists.isEmpty()) {
+            return ApiResponse.ok("처리 대상 없음");
+        }
+
+        int success = 0;
+        int fail = 0;
+        for (var item : lists) {
+            String workMqName = item.get("workMqNm").toString();
+            String realMqName = item.get("realMqNm").toString();
+
+            Map<String, Object> param = new HashMap<>();
+            param.put("userId", "tacs");
+            param.put("workMqName", workMqName);
+            param.put("realMqName", realMqName);
+            
+            Map<String, List<byte[]>> backupMap = new HashMap<>();
+
+            // 1. 메세지 백업
+            try {
+                backupMap.put(workMqName, queueManager.backupQueueMessages(workMqName));
+                backupMap.put(realMqName, queueManager.backupQueueMessages(realMqName));
+                log.info("[SUCCESS] BACKUP MQ:: workMqNm => {}, realMqNm => {}, workCnt => {}, realCnt => {}",
+                    workMqName, realMqName, backupMap.get(workMqName).size(), backupMap.get(realMqName).size());
+                Thread.sleep(200);
+            } catch (Exception e) {
+                fail++;
+                log.error("[FAIL] BACKUP MQ:: {}", e.getMessage(), e);
+                continue;
+            }
+
+            // 2. 큐 삭제
+            try {
+                param.put("managementType", "DELETE");
+                queueManager.deleteMessageQueueContainer(param);
+                log.info("[SUCCESS] DELETE MQ:: workMqNm => {}, realMqNm => {}",
+                    item.get("workMqNm"), item.get("realMqNm"));
+                Thread.sleep(200);
+                param.put("managementType", "CREATE");
+            } catch (Exception e) {
+                fail++;
+                log.error("[FAIL] DELETE MQ:: {}", e.getMessage(), e);
+                continue;
+            }
+
+            // 3. 큐 생성
+            try {
+                param.put("managementType", "CREATE");
+                queueManager.createMessageQueueContainer(param);
+                log.info("[SUCCESS] SUCCESS MQ:: workMqNm => {}, realMqNm => {}",
+                    item.get("workMqNm"), item.get("realMqNm"));
+                Thread.sleep(200);
+            } catch (Exception e) {
+                fail++;
+                log.error("[FAIL] CREATE MQ:: {}", e.getMessage(), e);
+                continue;
+            }
+
+            // 4. 메세지 복원
+            try {
+                List<byte[]> workMessages = backupMap.getOrDefault(workMqName, Collections.emptyList());
+                List<byte[]> realMessages = backupMap.getOrDefault(realMqName, Collections.emptyList());
+
+                if (!workMessages.isEmpty()) {
+                    queueManager.restoreMessagesToQueue(workMqName, workMessages);
+                }
+                if (!realMessages.isEmpty()) {
+                    queueManager.restoreMessagesToQueue(realMqName, realMessages);
+                }
+                success++;
+                log.info("[SUCCESS] RESTORE MQ:: workMqNm => {}, realMqNm => {},"
+                    + "restoredWorkCnt => {}, restoredRealCnt => {}",
+                    workMqName, realMqName, workMessages.size(), realMessages.size());
+            } catch (Exception e) {
+                fail++;
+                log.error("[FAIL] RESTORE MQ:: {}", e.getMessage(), e);
+            }
+        }
+
+        return ApiResponse.ok(Map.of(
+            "total", lists.size(),
+            "success", success,
+            "fail", fail
+        ));
+    }
 }

@@ -18,4 +18,6 @@ public interface SampleMapper {
     List<CamelCaseMap> selectExcelList(Map<String, Object> param);
 
     List<CamelCaseMap> selectNotExistsEmsMqList();
+
+    List<CamelCaseMap> selectExistsEmsMqList();
 }

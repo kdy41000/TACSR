@@ -5,7 +5,8 @@ import { getTodayRange } from "../../../utils";
 import { RmStat, RmTypeKeys } from "../types/statistics";
 import dayjs from "dayjs";
 import { $axios } from "../../../api";
-import { DateRange } from "../../../types";
+import { ApiRes, DateRange } from "../../../types";
+import { RmStatisticList } from "../types/rm-approval-payload";
 
 export const useRmStatistic = () => {
   const { alert } = useModal();
@@ -29,14 +30,14 @@ export const useRmStatistic = () => {
       return;
     }
 
-    const params = {
+    const params: RmStatisticList = {
       startDate: dayjs(dateRange.startDate).format("YYYYMMDDHHmmss"),
       endDate: dayjs(dateRange.endDate).format("YYYYMMDDHHmmss"),
     };
 
     action("list", params, async () => {
       try {
-        const response = await $axios.post(
+        const response = await $axios.post<ApiRes>(
           "/rmApproval/rmStatisticList",
           params
         );

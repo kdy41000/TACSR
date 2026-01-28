@@ -83,6 +83,19 @@ public class CodeMgmtService {
         }
     }
 
+    @Transactional
+    public Boolean codeGroupMgmtRestore(Map<String, Object> param, HttpServletRequest request) {
+        var token = (String) request.getAttribute("accessToken");
+        var userId = jwtUtil.getUserId(token, JwtUtil.ACCESS_TOKEN);
+        param.put("userId", userId);
+        try {
+            codeMgmtMapper.restoreCodeGroup(param);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     public Integer codeGroupWithCodeCount(Map<String, Object> param) {
         return codeMgmtMapper.codeGroupWithCodeCount(param);
     }
@@ -176,6 +189,22 @@ public class CodeMgmtService {
         param.put("userId", userId);
         var result = codeMgmtMapper.updateCodeUseYn(param);
         return result > 0 ? true : false;
+    }
+
+    @Transactional
+    public Integer codeMgmtRestore(Map<String, Object> param, HttpServletRequest request) {
+        var token = (String) request.getAttribute("accessToken");
+        var userId = jwtUtil.getUserId(token, JwtUtil.ACCESS_TOKEN);
+        param.put("userId", userId);
+        var paramGrp = new HashMap<String, Object>();
+        paramGrp.put("searchUseYn", "Y");
+        paramGrp.put("searchCdGrpId", param.get("cdGrpId"));
+        var validate = codeMgmtMapper.selectCodeGroupMgmtTotalCount(paramGrp);
+        if (validate == 0) {
+            return TransResultCode.DUPLICATE.getValue();
+        }
+        var result = codeMgmtMapper.restoreCode(param);
+        return result > 0 ? TransResultCode.SUCCESS.getValue() : TransResultCode.FAIL.getValue();
     }
 
     @Transactional

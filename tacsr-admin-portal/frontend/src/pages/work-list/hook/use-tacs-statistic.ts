@@ -6,7 +6,8 @@ import { getTodayRange } from "../../../utils";
 import dayjs from "dayjs";
 import { $axios } from "../../../api";
 import { TacsStat, TacsTypeKeys } from "../types/statistics";
-import { DateRange } from "../../../types";
+import { ApiRes, DateRange } from "../../../types";
+import { TacsStatisticList } from "../types/work-list-payload";
 
 export const useTacsStatistic = () => {
   const { alert } = useModal();
@@ -34,7 +35,7 @@ export const useTacsStatistic = () => {
       return;
     }
 
-    const params = {
+    const params: TacsStatisticList = {
       searchDateType,
       startDate: dayjs(dateRange.startDate).format("YYYYMMDDHHmmss"),
       endDate: dayjs(dateRange.endDate).format("YYYYMMDDHHmmss"),
@@ -42,7 +43,7 @@ export const useTacsStatistic = () => {
 
     action("list", params, async () => {
       try {
-        const response = await $axios.post(
+        const response = await $axios.post<ApiRes>(
           "/workList/tacsStatisticList",
           params
         );
@@ -101,7 +102,7 @@ export const useTacsStatistic = () => {
   const openDetailWindow = (type: string, stat: "Y" | "N" | "") => {
     const searchEmsExpStatCd = stat;
     const searchDomainCd =
-      type === "access" ? "101" : type === "core" ? "105" : "";
+      type === "access" ? "100000" : type === "core" ? "105" : "";
     const searchDateType = searchParam?.searchDateType ?? "";
     const startDate = searchParam?.startDate ?? "";
     const endDate = searchParam?.endDate ?? "";

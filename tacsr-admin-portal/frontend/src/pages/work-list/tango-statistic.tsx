@@ -31,7 +31,7 @@ const TangoStatistic: React.FC = () => {
               label={"TANGO 승인시간"}
               labelClass="mu-search-label"
               tooltip={[
-                "TANGO 승인시간: 작업등록 후 TANGO 승인시간",
+                "TANGO 승인시간: 작업등록 후 TANGO 승인시간(MAX) / WM API호출 파라미터",
                 "종료시간: 포함안됨",
               ]}
               startDate={dateRange.startDate}

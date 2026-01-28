@@ -80,7 +80,7 @@ const RmDetailModal: React.FC<RmDetailModalProps> = ({
               </td>
             </tr>
             <tr>
-              <th>RM 승인 구분</th>
+              <th>RM 유형</th>
               <td>
                 <span>{data.rmTypNm}</span>
               </td>

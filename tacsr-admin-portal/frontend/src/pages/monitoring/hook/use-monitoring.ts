@@ -3,6 +3,8 @@ import { useModal } from "../../../hooks/modal";
 import { useGridData } from "../../../hooks/data-grid";
 import { $axios } from "../../../api";
 import { useActionLogger } from "../../../hooks/action-logger";
+import { CommandMonitoringList } from "../types/monitoring-payload";
+import { ApiRes } from "../../../types";
 
 interface SelectedDevice {
   id: string;
@@ -104,7 +106,7 @@ export const useMonitoring = () => {
         group: device.group || "",
       }));
 
-      const params = {
+      const params: CommandMonitoringList = {
         deviceList: deviceList,
         commandUser: userName,
         equipName: equipmentName,
@@ -126,7 +128,7 @@ export const useMonitoring = () => {
 
           abortControllerRef.current = new AbortController();
 
-          const response = await $axios.post(
+          const response = await $axios.post<ApiRes>(
             "/monitoring/commandMonitoringList",
             params,
             { signal: abortControllerRef.current.signal }

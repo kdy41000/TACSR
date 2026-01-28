@@ -303,7 +303,7 @@ const EqpModifyModal: React.FC<EqpModifyModalProps> = ({
                 <Selectbox
                   widthClass="w240"
                   optionNone
-                  options={codeStore.codes["SRVC_NET"] ?? []}
+                  options={codeStore.codes["SRVC_NET"]}
                   value={srvcNetCd}
                   onOptionSelect={(e: SelectboxOption) => setSrvcNetCd(e.value)}
                 />
@@ -315,7 +315,7 @@ const EqpModifyModal: React.FC<EqpModifyModalProps> = ({
                 <Selectbox
                   widthClass="w240"
                   optionNone
-                  options={codeStore.codes["VENDOR"] ?? []}
+                  options={codeStore.codes["VENDOR"]}
                   value={mnftBpId}
                   onOptionSelect={(e: SelectboxOption) => setMnftBpId(e.value)}
                 />
@@ -327,7 +327,7 @@ const EqpModifyModal: React.FC<EqpModifyModalProps> = ({
                 <Selectbox
                   widthClass="w240"
                   optionNone
-                  options={codeStore.codes["VENDOR"] ?? []}
+                  options={codeStore.codes["VENDOR"]}
                   value={splyBpId}
                   onOptionSelect={(e: SelectboxOption) => setSplyBpId(e.value)}
                 />
@@ -339,7 +339,7 @@ const EqpModifyModal: React.FC<EqpModifyModalProps> = ({
                 <Selectbox
                   widthClass="w240"
                   optionNone
-                  options={codeStore.codes["CL_LIST"] ?? []}
+                  options={codeStore.codes["CL_LIST"]}
                   value={eqpClId}
                   onOptionSelect={(e: SelectboxOption) => {
                     setEqpClId(e.value);
@@ -354,7 +354,7 @@ const EqpModifyModal: React.FC<EqpModifyModalProps> = ({
                 <Selectbox
                   widthClass="w240"
                   optionNone
-                  options={codeStore.codes["MTSO_LIST"] ?? []}
+                  options={codeStore.codes["MTSO_LIST"]}
                   value={mtsoId}
                   onOptionSelect={(e: SelectboxOption) => {
                     setMtsoId(e.value);

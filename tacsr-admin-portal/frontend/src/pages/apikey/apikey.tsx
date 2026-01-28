@@ -13,7 +13,7 @@ import { DataGrid, EditableRadio } from "../../components/data-grid";
 import { useApiKey } from "./hook/use-apikey";
 import ApiKeyModal from "./modal/apikey-modal";
 import ApiKeyModifyModal from "./modal/apikey-modify-modal";
-import { optionsYn } from "../../constants/constants";
+import { emsExpStatOptions, optionsYn } from "../../constants/constants";
 
 const Apikey: React.FC = () => {
   const {
@@ -43,6 +43,7 @@ const Apikey: React.FC = () => {
     handleOpenModifyModal,
     modifyData,
     handleDelete,
+    handleRestore,
     handleSortChange,
     handlePageChange,
     handleSelectionChange,
@@ -151,19 +152,25 @@ const Apikey: React.FC = () => {
         headerName: "기능",
         sortable: false,
         filter: false,
-        cellRenderer: (param: any) => (
-          <>
+        cellRenderer: (param: any) =>
+          param.data?.delYn === "N" ? (
             <Button
               label={"삭제"}
               className="mu-btn-negative"
               onClick={() => handleDelete(param.data)}
             />
-          </>
-        ),
+          ) : (
+            <Button
+              label={"원복"}
+              className="mu-btn-primary"
+              onClick={() => handleRestore(param.data)}
+            />
+          ),
       },
     ],
     [
       handleDelete,
+      handleRestore,
       handleOpenApiKeyModal,
       handleActiveYnChange,
       handleOpenModifyModal,
@@ -234,10 +241,7 @@ const Apikey: React.FC = () => {
               labelClass="mu-search-label w90"
               className="mu-search-item"
               optionAll
-              options={[
-                { label: "전송성공", value: "Y" },
-                { label: "전송실패", value: "N" },
-              ]}
+              options={emsExpStatOptions}
               value={searchActiveYn}
               onOptionSelect={(e: SelectboxOption) =>
                 setSearchActiveYn(e.value)

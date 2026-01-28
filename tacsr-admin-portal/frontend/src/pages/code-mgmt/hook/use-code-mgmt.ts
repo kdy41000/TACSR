@@ -4,9 +4,17 @@ import { useActionLogger } from "../../../hooks/action-logger";
 import { useGridData } from "../../../hooks/data-grid";
 import { useModal } from "../../../hooks/modal";
 import { useCommonStore } from "../../../store";
+import {
+  CodeMgmtCdIdModify,
+  CodeMgmtCreate,
+  CodeMgmtDelete,
+  CodeMgmtList,
+  CodeMgmtModify,
+} from "../types/code-mgmt-payload";
+import { ApiRes } from "../../../types";
 
 export const useCode = () => {
-  const { alert, confirmDelete } = useModal();
+  const { alert, confirm, confirmDelete } = useModal();
   const { action } = useActionLogger();
   const codeStore = useCommonStore();
   const codeCreateModal = useModal();
@@ -49,7 +57,10 @@ export const useCode = () => {
       action("list", params, async () => {
         try {
           setIsLoading(true);
-          const response = await $axios.post("/codeMgmt/codeMgmtList", params);
+          const response = await $axios.post<ApiRes>(
+            "/codeMgmt/codeMgmtList",
+            params as CodeMgmtList,
+          );
           if (response.data.success) {
             setRowData(response.data.result.items);
             setTotalCount(response.data.result.totalCount);
@@ -75,7 +86,7 @@ export const useCode = () => {
       setRowData,
       setTotalCount,
       setTimestamp,
-    ]
+    ],
   );
 
   const handleSearch = useCallback(async () => {
@@ -90,7 +101,7 @@ export const useCode = () => {
       rowId: string,
       columnId: string,
       value: any,
-      rowIdKey: string = "id"
+      rowIdKey: string = "id",
     ) => {
       const itemsToUpdate: Record<string, any>[] = [];
       gridApi.forEachNodeAfterFilterAndSort(function (rowNode: any) {
@@ -104,7 +115,7 @@ export const useCode = () => {
         update: itemsToUpdate,
       });
     },
-    []
+    [],
   );
 
   const handleOpenCreateModal = useCallback(() => {
@@ -114,7 +125,10 @@ export const useCode = () => {
   const handleOnCreate = useCallback(
     async (payload: any) => {
       action("insert", payload, async () => {
-        const response = await $axios.post("/codeMgmt/codeMgmtCreate", payload);
+        const response = await $axios.post<ApiRes>(
+          "/codeMgmt/codeMgmtCreate",
+          payload as CodeMgmtCreate,
+        );
         if (response.data.success) {
           if (response.data.result === 200) {
             alert("등록 되었습니다.");
@@ -122,7 +136,7 @@ export const useCode = () => {
             fetchData();
             codeStore.fetchCodeGroupList();
           } else if (response.data.result === -100) {
-            alert("중복되는 코드가 존재합니다");
+            alert("중복되는 코드ID가 존재합니다");
           } else {
             alert("오류가 발생하였습니다.");
           }
@@ -131,7 +145,7 @@ export const useCode = () => {
         }
       });
     },
-    [action, codeStore, alert, codeCreateModal, fetchData]
+    [action, codeStore, alert, codeCreateModal, fetchData],
   );
 
   const handleOpenCdIdModifyModal = useCallback(
@@ -139,15 +153,15 @@ export const useCode = () => {
       setCdIdModifyData(payload);
       cdIdModifyModal.open();
     },
-    [cdIdModifyModal]
+    [cdIdModifyModal],
   );
 
   const onCdIdModify = useCallback(
     async (payload: any) => {
       action("update", payload, async () => {
-        const response = await $axios.post(
+        const response = await $axios.post<ApiRes>(
           "/codeMgmt/codeMgmtCdIdModify",
-          payload
+          payload as CodeMgmtCdIdModify,
         );
         if (response.data.success) {
           if (response.data.result === 200) {
@@ -164,7 +178,7 @@ export const useCode = () => {
         }
       });
     },
-    [action, cdIdModifyModal, fetchData, alert]
+    [action, cdIdModifyModal, fetchData, alert],
   );
 
   const handleModify = useCallback(async () => {
@@ -176,7 +190,10 @@ export const useCode = () => {
       codeList: selectedRows,
     };
     action("update", params, async () => {
-      const response = await $axios.post("/codeMgmt/codeMgmtModify", params);
+      const response = await $axios.post<ApiRes>(
+        "/codeMgmt/codeMgmtModify",
+        params as CodeMgmtModify,
+      );
       if (response.data.success) {
         if (response.data.result === 200) {
           alert("수정 되었습니다.");
@@ -194,25 +211,61 @@ export const useCode = () => {
 
   const handleDelete = useCallback(
     async (payload: any) => {
-      const ok = await confirmDelete(
-        payload?.cdValue + "(" + payload.cdId + ")"
-      );
+      const ok = await confirmDelete(`${payload?.cdValue}(${payload.cdId})`);
       if (!ok) return;
-      const params = {
+      const params: CodeMgmtDelete = {
         cdGrpId: payload.cdGrpId,
         cdId: payload.cdId,
       };
       action("update", params, async () => {
-        const response = await $axios.post("/codeMgmt/codeMgmtDelete", params);
+        const response = await $axios.post<ApiRes>(
+          "/codeMgmt/codeMgmtDelete",
+          params,
+        );
         if (response.data.success && response.data.result) {
-          alert("상태가 변경되었습니다.");
+          alert("사용여부 상태가 N으로 변경되었습니다.");
           fetchData();
         } else {
           alert("오류가 발생하였습니다.");
         }
       });
     },
-    [action, confirmDelete, alert, fetchData]
+    [action, confirmDelete, alert, fetchData],
+  );
+
+  const handleRestore = useCallback(
+    async (payload: any) => {
+      console.log("payload=>", payload);
+      const ok = await confirm(
+        `해당 코드값을 원복하시겠습니까?\n(${payload.grpNm} / ${payload.cdValue})`,
+      );
+      if (!ok) return;
+      const params: CodeMgmtDelete = {
+        cdGrpId: payload.cdGrpId,
+        cdId: payload.cdId,
+      };
+      action("update", params, async () => {
+        const response = await $axios.post<ApiRes>(
+          "/codeMgmt/codeMgmtRestore",
+          params,
+        );
+        if (response.data.success) {
+          if (response.data.result === 200) {
+            alert("사용여부 상태가 Y로 변경되었습니다.");
+            fetchData();
+          } else if (response.data.result === -100) {
+            alert(
+              `해당 코드값의 코드그룹이 비활성화 상태입니다.\n(${payload.grpNm} / ${payload.cdValue})`,
+            );
+          } else {
+            alert("오류가 발생하였습니다.");
+          }
+        } else {
+          alert("오류가 발생하였습니다.");
+        }
+      });
+    },
+    [action, confirm, alert, fetchData],
   );
 
   return {
@@ -241,6 +294,7 @@ export const useCode = () => {
     codeCreateModal,
     handleModify,
     handleDelete,
+    handleRestore,
     handleSortChange,
     handlePageChange,
     cdIdModifyModal,

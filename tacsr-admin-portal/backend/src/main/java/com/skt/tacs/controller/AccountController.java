@@ -98,6 +98,7 @@ public class AccountController {
     public ApiResponse<?> initLoginFailCnt(@RequestBody Map<String, Object> param) {
         var validator = ParamValidator.of(param);
         validator.rule("userId", String.class);
+        validator.rule("loginFailCnt", Integer.class);
         validator.validate();
         try {
             return ApiResponse.ok(accountService.initLoginFailCnt(param));

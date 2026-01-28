@@ -5,13 +5,13 @@
 
 	<select id="selectWorkInfoByWorkIds" resultType="CamelCaseMap" parameterType="list">
 		SELECT
-			WORK_ID
-			,DATE_FORMAT(FRST_REG_DTM, '%Y-%m-%d %H:%i:%s') AS FRST_REG_DTM
-			,FRST_REG_ID
-			,DATE_FORMAT(WORK_EVNT_DTM, '%Y-%m-%d %H:%i:%s') AS WORK_EVNT_DTM
-			,EMS_EXP_STAT_CD
-		FROM TANGO_WORK_INFO
-		WHERE WORK_ID IN
+			w.WORK_ID,
+			DATE_FORMAT(w.FRST_REG_DTM, '%Y-%m-%d %H:%i:%s') AS FRST_REG_DTM,
+			DATE_FORMAT(w.WORK_EVNT_DTM, '%Y-%m-%d %H:%i:%s') AS WORK_EVNT_DTM,
+			w.EMS_EXP_STAT_CD,
+			w.FRST_REG_USER_ID AS WORK_REGRT_ID
+		FROM TANGO_WORK_INFO w
+		WHERE w.WORK_ID IN
 		<foreach item="id" index="index" collection="list" open="(" separator="," close=")">
 			#{id}
 		</foreach>
@@ -27,86 +27,125 @@
 			SUM(IF(DMN_GRP = 'CORE', CNT, 0)) AS "CORE",
 			SUM(IF(DMN_GRP = 'ETC', CNT, 0)) AS "ETC",
 			SUM(CNT) AS TOTAL
-		FROM
-			(
+		FROM (
 			SELECT
 				CASE
-					WHEN EMS_EXP_STAT_CD IN ('13') THEN 'Y'
-					WHEN EMS_EXP_STAT_CD IN ('11','12','21','22','23','24','25') THEN 'N'
+					WHEN t.EMS_EXP_STAT_CD IN ('13') THEN 'Y'
+					WHEN t.EMS_EXP_STAT_CD IN ('11','12','21','22','23','24','25') THEN 'N'
 					ELSE 'W'
 				END AS EMS_GRP,
 				CASE
-					WHEN DMN_DIV_CD = '100000' THEN 'ACCESS'
-					WHEN DMN_DIV_CD IN ('200000','300000') THEN 'CORE'
+					WHEN t.DMN_DIV_CD = '100000' THEN 'ACCESS'
+					WHEN t.DMN_DIV_CD IN ('200000','300000') THEN 'CORE'
 					ELSE 'ETC'
 				END AS DMN_GRP,
-				COUNT(*) as CNT
-			FROM
-				TANGO_WORK_INFO
+				COUNT(1) AS CNT
+			FROM (
+				SELECT w.*
+				FROM TANGO_WORK_INFO w
+				INNER JOIN (
+					SELECT WORK_ID, MAX(IDX) AS MAX_IDX
+					FROM TANGO_WORK_INFO
+					WHERE 1=1
+					<if test='searchDateType == "workEvntDtm"'>
+						AND WORK_EVNT_DTM <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s')
+						AND WORK_EVNT_DTM <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
+					</if>
+					<if test='searchDateType == "workStaDate"'>
+						AND WORK_STA_DATE <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s')
+						AND WORK_STA_DATE <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
+					</if>
+					GROUP BY WORK_ID
+				) m
+					ON w.WORK_ID = m.WORK_ID
+				AND w.IDX = m.MAX_IDX
+			) t
 			WHERE 1=1
 			<if test='searchDateType == "workEvntDtm"'>
-				AND DATE_FORMAT(WORK_EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[>=]]> #{startDate} 
-				AND DATE_FORMAT(WORK_EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[<]]> #{endDate}
+				AND t.WORK_EVNT_DTM <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s')
+				AND t.WORK_EVNT_DTM <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
 			</if>
 			<if test='searchDateType == "workStaDate"'>
-				AND DATE_FORMAT(WORK_STA_DATE, '%Y%m%d%H%i%s') <![CDATA[>=]]> #{startDate}
-				AND DATE_FORMAT(WORK_STA_DATE, '%Y%m%d%H%i%s') <![CDATA[<]]> #{endDate}
+				AND t.WORK_STA_DATE <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s')
+				AND t.WORK_STA_DATE <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
 			</if>
-			group by
+			GROUP BY
 				EMS_GRP,
 				DMN_GRP
 		) x
-		group by
-			EMS_GRP with rollup
+		GROUP BY
+			EMS_GRP WITH ROLLUP
 	</select>
 
     <select id="selectTacsHistoryListTotalCount" parameterType="map" resultType="int">
-		SELECT 	COUNT(WORK_ID)
-		FROM	TANGO_WORK_INFO
-    	WHERE 1=1
-		<if test='searchDateType == "workEvntDtm"'>
-			AND DATE_FORMAT(WORK_EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[>=]]> #{startDate} 
-			AND DATE_FORMAT(WORK_EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[<]]> #{endDate}
-		</if>
-		<if test='searchDateType == "workStaDate"'>
-			AND DATE_FORMAT(WORK_STA_DATE, '%Y%m%d%H%i%s') <![CDATA[>=]]> #{startDate}
-			AND DATE_FORMAT(WORK_STA_DATE, '%Y%m%d%H%i%s') <![CDATA[<]]> #{endDate}
-		</if>
-		<if test='searchEmsExpStatCds != null and searchEmsExpStatCds.size() > 0'>
-			 AND EMS_EXP_STAT_CD IN
-			<foreach collection="searchEmsExpStatCds" item="s" open="(" separator="," close=")">
-				#{s}
-			</foreach>
-		</if>
-		<if test='searchDomainCd != null and searchDomainCd != ""'>
-		<choose>
-			<when test="searchDomainCd == '101'">
-				AND	(DMN_DIV_CD = '101' OR DMN_DIV_CD = '100000')
-			</when>
-			<when test="searchDomainCd == '102'">
-				AND	(DMN_DIV_CD = '102' OR DMN_DIV_CD = '400000' OR DMN_DIV_CD = '610000')
-			</when>
-			<when test="searchDomainCd == '104'">
-				AND	(DMN_DIV_CD = '104' OR DMN_DIV_CD = '500000')
-			</when>
-			<when test="searchDomainCd == '105'">
-				AND	(DMN_DIV_CD = '105' OR DMN_DIV_CD = '200000' OR DMN_DIV_CD = '300000')
-			</when>
-			<when test="searchDomainCd == '107'">
-				AND	(DMN_DIV_CD = '107' OR DMN_DIV_CD = '700000')
-			</when>
-			<when test="searchDomainCd == '110'">
-				AND	(DMN_DIV_CD = '110' OR DMN_DIV_CD = '600000')
-			</when>
-			<otherwise>AND DMN_DIV_CD = #{searchDomainCd}</otherwise>
-		</choose>
-		</if>
-		<if test='searchWorkId != null and searchWorkId != ""'>
-		AND WORK_ID LIKE CONCAT('%',#{searchWorkId},'%')
-		</if>
-		<if test='searchWorkNm != null and searchWorkNm != ""'>
-		AND WORK_NM LIKE CONCAT('%',#{searchWorkNm},'%')
-		</if>
+		SELECT COUNT(1)
+		FROM (
+			SELECT t.WORK_ID
+			FROM TANGO_WORK_INFO t
+			INNER JOIN (
+				SELECT WORK_ID, MAX(IDX) AS MAX_IDX
+				FROM TANGO_WORK_INFO
+				WHERE 1=1
+				<if test='searchDateType == "workEvntDtm"'>
+					AND WORK_EVNT_DTM <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s')
+					AND WORK_EVNT_DTM <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
+				</if>
+				<if test='searchDateType == "workStaDate"'>
+					AND WORK_STA_DATE <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s')
+					AND WORK_STA_DATE <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
+				</if>
+				GROUP BY WORK_ID
+			) m
+				ON t.WORK_ID = m.WORK_ID
+			AND t.IDX = m.MAX_IDX
+			WHERE 1=1
+			<if test='searchDateType == "workEvntDtm"'>
+				AND t.WORK_EVNT_DTM <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s')
+				AND t.WORK_EVNT_DTM <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
+			</if>
+			<if test='searchDateType == "workStaDate"'>
+				AND t.WORK_STA_DATE <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s')
+				AND t.WORK_STA_DATE <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
+			</if>
+			<if test='searchEmsExpStatCds != null and searchEmsExpStatCds.size() > 0'>
+				AND t.EMS_EXP_STAT_CD IN
+				<foreach collection="searchEmsExpStatCds" item="s" open="(" separator="," close=")">
+					#{s}
+				</foreach>
+			</if>
+			<if test='searchDomainCd != null and searchDomainCd != ""'>
+				<choose>
+					<when test="searchDomainCd == '101'">
+						AND (t.DMN_DIV_CD = '101' OR t.DMN_DIV_CD = '100000')
+					</when>
+					<when test="searchDomainCd == '102'">
+						AND (t.DMN_DIV_CD = '102' OR t.DMN_DIV_CD = '400000' OR t.DMN_DIV_CD = '610000')
+					</when>
+					<when test="searchDomainCd == '104'">
+						AND (t.DMN_DIV_CD = '104' OR t.DMN_DIV_CD = '500000')
+					</when>
+					<when test="searchDomainCd == '105'">
+						AND (t.DMN_DIV_CD = '105' OR t.DMN_DIV_CD = '200000' OR t.DMN_DIV_CD = '300000')
+					</when>
+					<when test="searchDomainCd == '107'">
+						AND (t.DMN_DIV_CD = '107' OR t.DMN_DIV_CD = '700000')
+					</when>
+					<when test="searchDomainCd == '110'">
+						AND (t.DMN_DIV_CD = '110' OR t.DMN_DIV_CD = '600000')
+					</when>
+					<otherwise>
+						AND t.DMN_DIV_CD = #{searchDomainCd}
+					</otherwise>
+				</choose>
+			</if>
+			<if test='searchWorkId != null and searchWorkId != ""'>
+				AND t.WORK_ID LIKE CONCAT('%', #{searchWorkId}, '%')
+			</if>
+			<if test='searchWorkNm != null and searchWorkNm != ""'>
+				AND t.WORK_NM LIKE CONCAT('%', #{searchWorkNm}, '%')
+			</if>
+			GROUP BY t.WORK_ID
+		) cnt
 	</select>
 	 
 	<select id="selectTacsHistoryList" parameterType="map" resultType="CamelCaseMap">
@@ -142,46 +181,65 @@
 			, work.CMD_CTRL_TYP_CD
 			, work.EMS_EXP_STAT_CD
 			, emsExpStat.CD_VALUE AS EMS_EXP_STAT_NM
-			, work.DELETE_YN
+			, IFNULL(work.DELETE_YN, 'N') AS DELETE_YN
 			, IFNULL(scategory.CD_VALUE, ncategory.CD_VALUE) as WORK_TYP_NM
 			, domain.CD_VALUE as DMN_DIV_NM
 			, matchTyp.CD_VALUE as CMD_CTRL_TYP_NM
 			, workSts.CD_VALUE as WORK_PROG_STAT_NM
 			, vendorNm.CD_VALUE as VENDOR_NM
 			, cmdWorkTyp.CD_VALUE as CMD_WORK_TYP_NM
-		FROM 	TANGO_WORK_INFO work
-				LEFT OUTER JOIN code_data scategory
-					ON work.WORK_TYP_CD = scategory.CD_ID
-					AND scategory.GRP_NM = 'S_CATEGORY'
-				LEFT OUTER JOIN code_data ncategory
-					ON work.WORK_TYP_CD = ncategory.CD_ID
-					AND ncategory.GRP_NM = 'N_CATEGORY'
-				LEFT OUTER JOIN code_data domain
-					ON work.DMN_DIV_CD = domain.CD_ID
-					AND domain.GRP_NM = 'DMN_DIV_CD'
-				LEFT OUTER JOIN code_data matchTyp
-					ON work.CMD_CTRL_TYP_CD = matchTyp.CD_ID
-					AND matchTyp.GRP_NM = 'CMD_CTRL_TYP_CD'
-				LEFT OUTER JOIN code_data workSts
-					ON work.WORK_PROG_STAT_CD = workSts.CD_ID
-					AND workSts.GRP_NM = 'WORK_PROG_STAT_CD'
-				LEFT OUTER JOIN code_data vendorNm
-					ON work.VENDOR = vendorNm.CD_ID
-					AND vendorNm.GRP_NM = 'VENDOR'
-				LEFT OUTER JOIN code_data cmdWorkTyp
-		            ON work.CMD_WORK_TYP_CD = cmdWorkTyp.CD_ID
-		            AND cmdWorkTyp.GRP_NM = 'CMD_WORK_TYP_CD'
-				LEFT OUTER JOIN code_data emsExpStat 
-				    ON work.EMS_EXP_STAT_CD = emsExpStat.CD_ID
-				    AND emsExpStat.GRP_NM = 'EMS_EXP_STAT_CD'
+		FROM (
+			SELECT t.*
+			FROM TANGO_WORK_INFO t
+			INNER JOIN (
+				SELECT WORK_ID, MAX(IDX) AS MAX_IDX
+				FROM TANGO_WORK_INFO
+				WHERE 1=1
+				<if test='searchDateType == "workEvntDtm"'>
+					AND WORK_EVNT_DTM <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s')
+					AND WORK_EVNT_DTM <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
+				</if>
+				<if test='searchDateType == "workStaDate"'>
+					AND WORK_STA_DATE <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s')
+					AND WORK_STA_DATE <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
+				</if>
+				GROUP BY WORK_ID
+			) m
+				ON t.WORK_ID = m.WORK_ID
+			AND t.IDX = m.MAX_IDX
+		) work
+		LEFT OUTER JOIN code_data scategory
+			ON work.WORK_TYP_CD = scategory.CD_ID
+			AND scategory.GRP_NM = 'S_CATEGORY'
+		LEFT OUTER JOIN code_data ncategory
+			ON work.WORK_TYP_CD = ncategory.CD_ID
+			AND ncategory.GRP_NM = 'N_CATEGORY'
+		LEFT OUTER JOIN code_data domain
+			ON work.DMN_DIV_CD = domain.CD_ID
+			AND domain.GRP_NM = 'DMN_DIV_CD'
+		LEFT OUTER JOIN code_data matchTyp
+			ON work.CMD_CTRL_TYP_CD = matchTyp.CD_ID
+			AND matchTyp.GRP_NM = 'CMD_CTRL_TYP_CD'
+		LEFT OUTER JOIN code_data workSts
+			ON work.WORK_PROG_STAT_CD = workSts.CD_ID
+			AND workSts.GRP_NM = 'WORK_PROG_STAT_CD'
+		LEFT OUTER JOIN code_data vendorNm
+			ON work.VENDOR = vendorNm.CD_ID
+			AND vendorNm.GRP_NM = 'VENDOR'
+		LEFT OUTER JOIN code_data cmdWorkTyp
+			ON TRIM(SUBSTRING_INDEX(work.CMD_WORK_TYP_CD, ';', 1)) = cmdWorkTyp.CD_ID
+			AND cmdWorkTyp.GRP_NM = 'CMD_WORK_TYP_CD'
+		LEFT OUTER JOIN code_data emsExpStat 
+			ON work.EMS_EXP_STAT_CD = emsExpStat.CD_ID
+			AND emsExpStat.GRP_NM = 'EMS_EXP_STAT_CD'
 		WHERE	1=1
 		<if test='searchDateType == "workEvntDtm"'>
-			AND DATE_FORMAT(WORK_EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[>=]]> #{startDate} 
-			AND DATE_FORMAT(WORK_EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[<]]> #{endDate}
+			AND WORK_EVNT_DTM <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s')
+			AND WORK_EVNT_DTM <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
 		</if>
 		<if test='searchDateType == "workStaDate"'>
-			AND DATE_FORMAT(WORK_STA_DATE, '%Y%m%d%H%i%s') <![CDATA[>=]]> #{startDate}
-			AND DATE_FORMAT(WORK_STA_DATE, '%Y%m%d%H%i%s') <![CDATA[<]]> #{endDate}
+			AND WORK_STA_DATE <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s')
+			AND WORK_STA_DATE <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
 		</if>
 		<if test='searchEmsExpStatCds != null and searchEmsExpStatCds.size() > 0'>
 			 AND EMS_EXP_STAT_CD IN
@@ -285,9 +343,7 @@
 			work.DELETE_YN,
 			IFNULL(scategory.CD_VALUE, ncategory.CD_VALUE) as WORK_TYP_NM,
 			domain.CD_VALUE AS DMN_DIV_NM,
-			matchTyp.CD_VALUE AS CMD_CTRL_TYP_NM,
 			workSts.CD_VALUE AS WORK_PROG_STAT_NM,
-			vendorNm.CD_VALUE AS WORK_VENDOR_NM,
 			eqp.EQP_ID,
 			eqp.EQP_NM,
 			eqp.SVR_IP,
@@ -305,24 +361,38 @@
 			eqp.EXP_EMS_IP,
 			eqp.EXP_SUCC_YN,
 			DATE_FORMAT(eqp.EXP_DTM, '%Y-%m-%d %H:%i:%s') AS EXP_DTM
-		FROM TANGO_WORK_INFO work
+		FROM (
+			SELECT t.*
+			FROM TANGO_WORK_INFO t
+			INNER JOIN (
+				SELECT WORK_ID, MAX(IDX) AS MAX_IDX
+				FROM TANGO_WORK_INFO
+				WHERE 1=1
+				<if test='searchDateType == "workEvntDtm"'>
+					AND WORK_EVNT_DTM <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s')
+					AND WORK_EVNT_DTM <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
+				</if>
+				<if test='searchDateType == "workStaDate"'>
+					AND WORK_STA_DATE <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s')
+					AND WORK_STA_DATE <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
+				</if>
+				GROUP BY WORK_ID
+			) m
+				ON t.WORK_ID = m.WORK_ID
+			AND t.IDX = m.MAX_IDX
+		) work
 		LEFT JOIN TANGO_WORK_EQP_INFO eqp
 			ON work.WORK_ID = eqp.WORK_ID
-		AND work.IDX = eqp.IDX
+			AND work.IDX = eqp.IDX
+			AND work.WORK_STA_DATE = eqp.WORK_STA_DATE
 		LEFT JOIN code_data scategory
 			ON work.WORK_TYP_CD = scategory.CD_ID AND scategory.GRP_NM = 'S_CATEGORY'
 		LEFT JOIN code_data ncategory
 			ON work.WORK_TYP_CD = ncategory.CD_ID AND ncategory.GRP_NM = 'N_CATEGORY'
 		LEFT JOIN code_data domain
 			ON work.DMN_DIV_CD = domain.CD_ID AND domain.GRP_NM = 'DMN_DIV_CD'
-		LEFT JOIN code_data matchTyp
-			ON work.CMD_CTRL_TYP_CD = matchTyp.CD_ID AND matchTyp.GRP_NM = 'CMD_CTRL_TYP_CD'
 		LEFT JOIN code_data workSts
 			ON work.WORK_PROG_STAT_CD = workSts.CD_ID AND workSts.GRP_NM = 'WORK_PROG_STAT_CD'
-		LEFT JOIN code_data vendorNm
-			ON work.VENDOR = vendorNm.CD_ID AND vendorNm.GRP_NM = 'VENDOR'
-		LEFT JOIN code_data cmdTyp
-			ON work.CMD_TYP_CD = cmdTyp.CD_ID AND cmdTyp.GRP_NM = 'CMD_TYP_CD'
 		LEFT JOIN code_data emsExpStat
 			ON work.EMS_EXP_STAT_CD = emsExpStat.CD_ID AND emsExpStat.GRP_NM = 'EMS_EXP_STAT_CD'
 		LEFT JOIN code_data vendorNmEqp
@@ -333,12 +403,12 @@
 			ON eqp.CMD_WORK_TYP_CD = cmdWorkTypEqp.CD_ID AND cmdWorkTypEqp.GRP_NM = 'CMD_WORK_TYP_CD'
 		WHERE 1=1
 		<if test='searchDateType == "workEvntDtm"'>
-			AND DATE_FORMAT(work.WORK_EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[>=]]> #{startDate} 
-			AND DATE_FORMAT(work.WORK_EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[<]]> #{endDate}
+			AND work.WORK_EVNT_DTM <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s') 
+			AND work.WORK_EVNT_DTM <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
 		</if>
 		<if test='searchDateType == "workStaDate"'>
-			AND DATE_FORMAT(work.WORK_STA_DATE, '%Y%m%d%H%i%s') <![CDATA[>=]]> #{startDate}
-			AND DATE_FORMAT(work.WORK_STA_DATE, '%Y%m%d%H%i%s') <![CDATA[<]]> #{endDate}
+			AND work.WORK_STA_DATE <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s')
+			AND work.WORK_STA_DATE <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
 		</if>
 		<if test='searchEmsExpStatCds != null and searchEmsExpStatCds.size() > 0'>
 			AND work.EMS_EXP_STAT_CD IN
@@ -514,7 +584,7 @@
 		FROM 
 			MQ_PUB_MSG
 		WHERE 1=1
-		AND IDX = #{idx} AND EXP_EMS_IP = #{sysIp}
+		AND WORK_ID = #{workId} AND IDX = #{idx} AND EXP_EMS_IP = #{sysIp}
 	</select>
 
 </mapper>

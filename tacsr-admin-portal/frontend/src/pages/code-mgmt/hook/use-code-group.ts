@@ -4,6 +4,13 @@ import { useGridData } from "../../../hooks/data-grid";
 import { useModal } from "../../../hooks/modal";
 import { useCommonStore } from "../../../store";
 import { useActionLogger } from "../../../hooks/action-logger";
+import {
+  CodeGroupMgmtCreate,
+  CodeGroupMgmtDelete,
+  CodeGroupMgmtList,
+  CodeGroupMgmtModify,
+} from "../types/code-mgmt-payload";
+import { ApiRes } from "../../../types";
 
 export const useCodeGroup = () => {
   const { alert, confirm, confirmDelete } = useModal();
@@ -37,7 +44,7 @@ export const useCodeGroup = () => {
 
   const fetchData = useCallback(
     async (sort = sorting, page = pagination) => {
-      const params = {
+      const params: CodeGroupMgmtList = {
         ...getGridParams(sort, page),
         ...(searchCdGrpId ? { searchCdGrpId } : {}),
         searchUseYn,
@@ -45,9 +52,9 @@ export const useCodeGroup = () => {
       action("list", params, async () => {
         try {
           setIsLoading(true);
-          const response = await $axios.post(
+          const response = await $axios.post<ApiRes>(
             "/codeMgmt/codeGroupMgmtList",
-            params
+            params,
           );
           if (response.data.success) {
             setRowData(response.data.result.items);
@@ -72,7 +79,7 @@ export const useCodeGroup = () => {
       setRowData,
       setTotalCount,
       setTimestamp,
-    ]
+    ],
   );
 
   const handleSearch = useCallback(async () => {
@@ -86,11 +93,11 @@ export const useCodeGroup = () => {
   }, [codeGroupCreateModal]);
 
   const handleOnCreate = useCallback(
-    async (payload: any) => {
+    async (payload: CodeGroupMgmtCreate) => {
       action("insert", payload, async () => {
-        const response = await $axios.post(
+        const response = await $axios.post<ApiRes>(
           "/codeMgmt/codeGroupMgmtCreate",
-          payload
+          payload,
         );
         if (response.data.success) {
           if (response.data.result === -100) {
@@ -108,7 +115,7 @@ export const useCodeGroup = () => {
         }
       });
     },
-    [action, codeStore, alert, codeGroupCreateModal, fetchData]
+    [action, codeStore, alert, codeGroupCreateModal, fetchData],
   );
 
   const handleOpenModifyModal = useCallback(
@@ -121,15 +128,15 @@ export const useCodeGroup = () => {
       setModifyData(param);
       codeGroupModifyModal.open();
     },
-    [codeGroupModifyModal]
+    [codeGroupModifyModal],
   );
 
   const handleOnModify = useCallback(
-    async (payload: any) => {
+    async (payload: CodeGroupMgmtModify) => {
       action("update", payload, async () => {
-        const response = await $axios.post(
+        const response = await $axios.post<ApiRes>(
           "/codeMgmt/codeGroupMgmtModify",
-          payload
+          payload,
         );
         if (response.data.success && response.data.result) {
           alert("수정 되었습니다.");
@@ -140,17 +147,21 @@ export const useCodeGroup = () => {
         }
       });
     },
-    [action, alert, codeGroupModifyModal, fetchData]
+    [action, alert, codeGroupModifyModal, fetchData],
   );
 
   const handleDelete = useCallback(
     async (payload: any) => {
-      const res = await $axios.post("/codeMgmt/codeGroupWithCodeCount", {
+      const params: CodeGroupMgmtDelete = {
         cdGrpId: payload.cdGrpId,
-      });
+      };
+      const res = await $axios.post<ApiRes>(
+        "/codeMgmt/codeGroupWithCodeCount",
+        params,
+      );
       if (res.data.success && res.data.result > 0) {
         const ok = await confirm(
-          `해당 코드그룹의 코드${res.data.result}건이 같이 삭제됩니다.`
+          `해당 코드그룹의 코드${res.data.result}건이 같이 삭제됩니다.`,
         );
         if (!ok) return;
       }
@@ -159,18 +170,44 @@ export const useCodeGroup = () => {
       const ok = await confirmDelete(delStr);
       if (!ok) return;
       action("update", payload, async () => {
-        const response = await $axios.post("/codeMgmt/codeGroupMgmtDelete", {
-          cdGrpId: payload.cdGrpId,
-        });
+        const response = await $axios.post<ApiRes>(
+          "/codeMgmt/codeGroupMgmtDelete",
+          params,
+        );
         if (response.data.success && response.data.result) {
-          alert("상태가 변경되었습니다.");
+          alert("사용여부 상태가 N으로 변경되었습니다.");
           fetchData();
         } else {
           alert("오류가 발생하였습니다.");
         }
       });
     },
-    [action, confirm, confirmDelete, alert, fetchData]
+    [action, confirm, confirmDelete, alert, fetchData],
+  );
+
+  const handleRestore = useCallback(
+    async (payload: any) => {
+      const params: CodeGroupMgmtDelete = {
+        cdGrpId: payload.cdGrpId,
+      };
+      const ok = await confirm(
+        `해당 코드그룹을 원복하시겠습니까?\n(${payload.grpNm})`,
+      );
+      if (!ok) return;
+      action("update", payload, async () => {
+        const response = await $axios.post<ApiRes>(
+          "/codeMgmt/codeGroupMgmtRestore",
+          params,
+        );
+        if (response.data.success && response.data.result) {
+          alert("사용여부 상태가 Y로 변경되었습니다.");
+          fetchData();
+        } else {
+          alert("오류가 발생하였습니다.");
+        }
+      });
+    },
+    [action, confirm, alert, fetchData],
   );
 
   return {
@@ -196,6 +233,7 @@ export const useCodeGroup = () => {
     handleOpenModifyModal,
     handleOnModify,
     handleDelete,
+    handleRestore,
     handleSortChange,
     handlePageChange,
     modifyData,

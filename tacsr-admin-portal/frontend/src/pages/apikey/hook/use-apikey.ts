@@ -7,10 +7,18 @@ import { useActionLogger } from "../../../hooks/action-logger";
 import dayjs from "dayjs";
 import { useLoadingStore } from "../../../store";
 import { ApikeyInfo } from "../types/apikey-info";
-import { DateRange } from "../../../types";
+import { ApiRes, DateRange } from "../../../types";
+import {
+  ActiveYnUpdate,
+  ApiKeyCreate,
+  ApiKeyDelete,
+  ApiKeyList,
+  DownloadExcelApiKeyList,
+  TtlExpDtmUpdate,
+} from "../types/apikey-payload";
 
 export const useApiKey = () => {
-  const { alert, confirmDelete } = useModal();
+  const { alert, confirm, confirmDelete } = useModal();
   const { setLoading } = useLoadingStore();
   const { action } = useActionLogger();
   const modifyModal = useModal();
@@ -55,7 +63,7 @@ export const useApiKey = () => {
           return;
         }
       }
-      const params = {
+      const params: ApiKeyList = {
         ...getGridParams(sort, page),
         startDate: dayjs(dateRange.startDate).format("YYYYMMDDHHmm"),
         endDate: dayjs(dateRange.endDate)
@@ -70,7 +78,10 @@ export const useApiKey = () => {
       action("list", params, async () => {
         try {
           setIsLoading(true);
-          const response = await $axios.post("/apiKey/apiKeyList", params);
+          const response = await $axios.post<ApiRes>(
+            "/apiKey/apiKeyList",
+            params,
+          );
           if (response.data.success) {
             setRowData(response.data.result.items);
             setTotalCount(response.data.result.totalCount);
@@ -99,7 +110,7 @@ export const useApiKey = () => {
       setRowData,
       setTotalCount,
       setTimestamp,
-    ]
+    ],
   );
 
   const handleDataExcelDownload = useCallback(() => {
@@ -112,7 +123,7 @@ export const useApiKey = () => {
         return;
       }
     }
-    const params = {
+    const params: DownloadExcelApiKeyList = {
       startDate: dayjs(dateRange.startDate).format("YYYYMMDDHHmm"),
       endDate: dayjs(dateRange.endDate).add(1, "minute").format("YYYYMMDDHHmm"),
       searchDateAll,
@@ -149,15 +160,18 @@ export const useApiKey = () => {
       rowId: string,
       columnId: string,
       value: any,
-      rowIdKey: string = "eqpId"
+      rowIdKey: string = "eqpId",
     ) => {
       setRowData((prev) => {
         const newData = prev.map((r) => {
           return r[rowIdKey] === rowId ? { ...r, [columnId]: value } : r;
         });
         const newCurRow = newData.find((r) => r[rowIdKey] === rowId);
-        const updateActiveYn = async (param: any) => {
-          const response = await $axios.post("/apiKey/activeYnUpdate", param);
+        const updateActiveYn = async (param: ActiveYnUpdate) => {
+          const response = await $axios.post<ApiRes>(
+            "/apiKey/activeYnUpdate",
+            param,
+          );
           if (response.data.success && response.data.result) {
             alert("활성화 상태가 변경 되었습니다.");
             fetchData();
@@ -172,15 +186,22 @@ export const useApiKey = () => {
         return newData;
       });
     },
-    [setRowData, alert, fetchData, action]
+    [setRowData, alert, fetchData, action],
   );
 
   const handleOpenApiKeyModal = useCallback(
     (data: any) => {
-      setApiKeyInfo([{ apiKey: data.apiKey, ttlExpDtm: data.ttlExpDtm }]);
+      setApiKeyInfo([
+        {
+          apiKey: data.apiKey,
+          ttlExpDtm: data.ttlExpDtm,
+          activeYn: data.activeYn,
+          delYn: data.delYn,
+        },
+      ]);
       apiKeyModal.open();
     },
-    [apiKeyModal]
+    [apiKeyModal],
   );
 
   const handleOpenModifyModal = useCallback(
@@ -192,17 +213,20 @@ export const useApiKey = () => {
       }
       modifyModal.open();
     },
-    [modifyModal]
+    [modifyModal],
   );
 
   const handelOnModify = useCallback(
     async (payload: any) => {
-      const param = {
+      const param: TtlExpDtmUpdate = {
         mgrId: payload.mgrId,
         ttlExpDtm: payload.ttlExpDtm,
       };
       action("update", param, async () => {
-        const response = await $axios.post("/apiKey/ttlExpDtmUpdate", param);
+        const response = await $axios.post<ApiRes>(
+          "/apiKey/ttlExpDtmUpdate",
+          param,
+        );
         if (response.data.success && response.data.result) {
           alert("수정 되었습니다.");
           fetchData();
@@ -212,13 +236,16 @@ export const useApiKey = () => {
         }
       });
     },
-    [action, alert, fetchData, modifyModal]
+    [action, alert, fetchData, modifyModal],
   );
 
   const handelOnCreate = useCallback(
-    async (payload: any) => {
+    async (payload: ApiKeyCreate) => {
       action("insert", payload, async () => {
-        const response = await $axios.post("/apiKey/apiKeyCreate", payload);
+        const response = await $axios.post<ApiRes>(
+          "/apiKey/apiKeyCreate",
+          payload,
+        );
         if (response.data.success) {
           if (response.data.result === -100) {
             alert("API Key는 2개까지 생성 가능 합니다.");
@@ -234,7 +261,7 @@ export const useApiKey = () => {
         }
       });
     },
-    [action, alert, fetchData, modifyModal]
+    [action, alert, fetchData, modifyModal],
   );
 
   const handelModify = useCallback(
@@ -244,29 +271,55 @@ export const useApiKey = () => {
       if (status === "C") handelOnCreate(param);
       else handelOnModify(param);
     },
-    [handelOnCreate, handelOnModify]
+    [handelOnCreate, handelOnModify],
   );
 
   const handleDelete = useCallback(
     async (payload: any) => {
-      const ok = await confirmDelete(
-        payload.eqpEmsNm + "(" + payload.emsIp + ")"
-      );
+      const ok = await confirmDelete(`${payload.eqpEmsNm}(${payload.emsIp})`);
       if (!ok) return;
-      const params = {
+      const params: ApiKeyDelete = {
         mgrId: String(payload.mgrId),
       };
       action("update", params, async () => {
-        const response = await $axios.post("/apiKey/apiKeyDelete", params);
+        const response = await $axios.post<ApiRes>(
+          "/apiKey/apiKeyDelete",
+          params,
+        );
         if (response.data.success && response.data.result) {
-          alert("상태가 변경되었습니다.");
+          alert("삭제 상태가 Y로 변경되었습니다.");
           fetchData();
         } else {
           alert("오류가 발생하였습니다.");
         }
       });
     },
-    [action, confirmDelete, alert, fetchData]
+    [action, confirmDelete, alert, fetchData],
+  );
+
+  const handleRestore = useCallback(
+    async (payload: any) => {
+      const ok = await confirm(
+        `해당 API Key를 원복하시겠습니까?\n(${payload.eqpEmsNm} / ${payload.emsIp})`,
+      );
+      if (!ok) return;
+      const params: ApiKeyDelete = {
+        mgrId: String(payload.mgrId),
+      };
+      action("update", params, async () => {
+        const response = await $axios.post<ApiRes>(
+          "/apiKey/apiKeyRestore",
+          params,
+        );
+        if (response.data.success && response.data.result) {
+          alert("삭제 상태가 N으로 변경되었습니다.");
+          fetchData();
+        } else {
+          alert("오류가 발생하였습니다.");
+        }
+      });
+    },
+    [action, confirm, alert, fetchData],
   );
 
   useEffect(() => {
@@ -301,6 +354,7 @@ export const useApiKey = () => {
     handleOpenModifyModal,
     modifyData,
     handleDelete,
+    handleRestore,
     handleSortChange,
     handlePageChange,
     handleSelectionChange,

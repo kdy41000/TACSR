@@ -105,6 +105,7 @@ public class SystemService {
         } catch (Exception e) {
             return -1;
         }
+        systemMapper.updateApiKeysByEqpId(param);
         var result = systemMapper.deleteEmsMqConf(param);
         return result > 0 ? 200 : -1;
     }

@@ -46,7 +46,7 @@
             ON A.LNKG_TYP_CD = B.CD_ID
             INNER JOIN
             LINK_EQP C
-            ON A.EQP_NM = C.EQP_EMS_NM
+            ON A.EQP_IP = C.REP_IP_ADDR
         WHERE 1 = 1
     </sql>
 
@@ -71,7 +71,7 @@
             LEFT OUTER JOIN (SELECT CD_ID, CD_VALUE FROM CODE WHERE CD_GRP_ID = 10 AND USE_YN = 'Y') B
             ON A.LNKG_TYP_CD = B.CD_ID
 			LEFT OUTER JOIN LINK_EQP C
-			ON A.EQP_NM = C.EQP_EMS_NM
+			ON A.EQP_IP = C.REP_IP_ADDR
         WHERE 1 = 1
         AND LNKG_DMN_DIV_CD = '111'
         AND LNKG_TYP_CD = '01'
@@ -99,8 +99,9 @@
             LEFT OUTER JOIN (SELECT CD_ID, CD_VALUE FROM CODE WHERE CD_GRP_ID = 10 AND USE_YN = 'Y') B
             ON A.LNKG_TYP_CD = B.CD_ID
 			LEFT OUTER JOIN LINK_EQP C
-			ON A.EQP_NM = C.EQP_EMS_NM
+			ON A.EQP_IP = C.REP_IP_ADDR
         WHERE 1 = 1
+        AND EVNT_TYP_CD = '03'
         AND LNKG_DMN_DIV_CD IN ('105', '101')
         AND LNKG_TYP_CD IN ('03', '04')
         AND (WHITE_YN IS NULL OR WHITE_YN = 'N')

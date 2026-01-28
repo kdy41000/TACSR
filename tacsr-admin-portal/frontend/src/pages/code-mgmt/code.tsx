@@ -37,6 +37,7 @@ const Code: React.FC = () => {
     codeCreateModal,
     handleModify,
     handleDelete,
+    handleRestore,
     handleSortChange,
     handlePageChange,
     handleOpenCdIdModifyModal,
@@ -66,6 +67,7 @@ const Code: React.FC = () => {
         sortable: true,
         filter: true,
         width: 150,
+        tooltip: ["코드ID를 수정하려면 텍스트를 클릭해주세요."],
         cellStyle: { textAlign: "center" },
         cellRenderer: (params: any) => (
           <a
@@ -82,7 +84,7 @@ const Code: React.FC = () => {
         headerName: "코드명",
         sortable: true,
         filter: true,
-        width: 200,
+        width: 280,
         cellRenderer: (params: any) => (
           <EditableInput
             rowId={params.data.cdKey}
@@ -118,7 +120,7 @@ const Code: React.FC = () => {
         headerName: "조회순서",
         sortable: true,
         filter: true,
-        width: 150,
+        width: 120,
         cellRenderer: (params: any) => (
           <EditableInput
             rowId={params.data.cdKey}
@@ -137,7 +139,7 @@ const Code: React.FC = () => {
         headerName: "최초등록일시",
         sortable: true,
         filter: true,
-        width: 180,
+        width: 160,
         cellStyle: { textAlign: "center" },
       },
       {
@@ -145,7 +147,7 @@ const Code: React.FC = () => {
         headerName: "최초등록자ID",
         sortable: true,
         filter: true,
-        width: 180,
+        width: 160,
         cellStyle: { textAlign: "center" },
       },
       {
@@ -153,7 +155,7 @@ const Code: React.FC = () => {
         headerName: "최종수정일시",
         sortable: true,
         filter: true,
-        width: 180,
+        width: 160,
         cellStyle: { textAlign: "center" },
       },
       {
@@ -161,7 +163,7 @@ const Code: React.FC = () => {
         headerName: "최종수정자ID",
         sortable: true,
         filter: true,
-        width: 180,
+        width: 160,
         cellStyle: { textAlign: "center" },
       },
       {
@@ -169,6 +171,7 @@ const Code: React.FC = () => {
         headerName: "사용여부",
         sortable: true,
         filter: true,
+        width: 130,
         cellStyle: { textAlign: "center" },
         cellClass: (params) =>
           params.value === "Y" ? "color-positive" : "color-negative",
@@ -181,17 +184,21 @@ const Code: React.FC = () => {
         width: 200,
         cellRenderer: (params: any) =>
           params.data?.useYn === "Y" ? (
-            <>
-              <Button
-                label={"삭제"}
-                className="mu-btn-negative"
-                onClick={() => handleDelete(params.data)}
-              />
-            </>
-          ) : null,
+            <Button
+              label={"삭제"}
+              className="mu-btn-negative"
+              onClick={() => handleDelete(params.data)}
+            />
+          ) : (
+            <Button
+              label={"원복"}
+              className="mu-btn-primary"
+              onClick={() => handleRestore(params.data)}
+            />
+          ),
       },
     ],
-    [handleCellChange, handleDelete, handleOpenCdIdModifyModal]
+    [handleCellChange, handleDelete, handleOpenCdIdModifyModal],
   );
 
   const handleServerSortChanged = async (sortModel: SortModelItem[]) => {

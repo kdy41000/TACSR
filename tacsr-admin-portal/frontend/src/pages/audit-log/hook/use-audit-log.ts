@@ -7,7 +7,11 @@ import { useCommonStore, useLoadingStore } from "../../../store";
 import { useModal } from "../../../hooks/modal";
 import { useActionLogger } from "../../../hooks/action-logger";
 import { auditDateType } from "../../../constants/constants";
-import { DateRange } from "../../../types";
+import { ApiRes, DateRange } from "../../../types";
+import {
+  AuditLogList,
+  DownloadExcelAuditLog,
+} from "../types/audit-log-payload";
 
 export const useAuditLog = () => {
   const auditLogDetailModal = useModal();
@@ -99,7 +103,7 @@ export const useAuditLog = () => {
 
   const fetchData = useCallback(
     async (sort = sorting, page = pagination) => {
-      const params = {
+      const params: AuditLogList = {
         ...getGridParams(sort, page),
         searchDateType,
         startDate: dayjs(dateRange.startDate).format("YYYYMMDDHHmmss"),
@@ -115,7 +119,10 @@ export const useAuditLog = () => {
       action("list", params, async () => {
         try {
           setIsLoading(true);
-          const response = await $axios.post("/auditLog/auditLogList", params);
+          const response = await $axios.post<ApiRes>(
+            "/auditLog/auditLogList",
+            params
+          );
           if (response.data.success) {
             setRowData(response.data.result.items);
             setTotalCount(response.data.result.totalCount);
@@ -154,7 +161,7 @@ export const useAuditLog = () => {
   }, [fetchData, setResetGrid, sorting]);
 
   const handleDataExcelDownload = useCallback(() => {
-    const params = {
+    const params: DownloadExcelAuditLog = {
       searchDateType,
       startDate: dayjs(dateRange.startDate).format("YYYYMMDDHHmmss"),
       endDate: dayjs(dateRange.endDate).format("YYYYMMDDHHmmss"),

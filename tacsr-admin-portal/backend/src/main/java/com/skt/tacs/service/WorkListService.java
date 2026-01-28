@@ -230,11 +230,10 @@ public class WorkListService {
         var sheetDto = new ExcelSheetDto();
         sheetDto.setSheetName("TANGO_EMS전송이력");
         sheetDto.setTitle("TANGO_EMS전송이력");
-        sheetDto.setHeaders(Arrays.asList("도메인", "작업번호", "작업명", "작업등록자", "작업승인시간", "TANGO 최종작업수정시간", "TACS수집시간",
-                        "작업시작시간", "작업종료시간", "EMS전송상태"));
-        sheetDto.setKeys(Arrays.asList("dmnDivNm", "workId", "workNm", "frstRegId", "workAprvDtm",
-                        "tangoLastChgDate", "workEvntDtm",
-                        "workStaDate", "workEndDate", "emsExpStatNm"));
+        sheetDto.setHeaders(Arrays.asList("EMS전송상태", "도메인", "작업번호", "작업명", "최초작업등록자", "TANGO 최종작업수정시간", "TACS수집시간",
+                        "작업시작시간", "작업종료시간"));
+        sheetDto.setKeys(Arrays.asList("emsExpStatNm", "dmnDivNm", "workId", "workNm", "workRegrtId",
+                        "tangoLastChgDate", "workEvntDtm", "workStaDate", "workEndDate"));
         sheetDto.setDataList(lists);
 
         var fileDto = new ExcelFileDto();
@@ -270,17 +269,16 @@ public class WorkListService {
         Map<String, Object> param, HttpServletResponse response) throws Exception {
         param.put("isExcelDownload", true);
         var dataList = workListMapper.selectTacsHistoryExcelList(param);
-
         var sheetDto = new ExcelSheetDto();
         sheetDto.setSheetName("TACS_EMS전송이력");
         sheetDto.setTitle("TACS_EMS전송이력");
-        sheetDto.setHeaders(Arrays.asList("도메인", "작업번호", "작업유형", "작업명", "작업상태", "EMS전송상태", "삭제여부",
-                        "TACS수집시간", "작업시작시간", "작업종료시간", "EMS 명", "EMS IP",
+        sheetDto.setHeaders(Arrays.asList("EMS전송상태", "도메인", "작업번호", "작업유형", "작업명", "작업상태", "삭제여부",
+                        "TANGO 최종작업수정시간", "TACS수집시간", "작업시작시간", "작업종료시간", "EMS 명", "EMS IP",
                         "EQP ID", "장비명", "장비 IP", "ENB ID", "벤더명", "명령어 작업 유형", "명령어 유형", "전송 가능 여부",
                         "전송 EMS명", "전송 결과", "EMS전송시간"));
-        sheetDto.setKeys(Arrays.asList("dmnDivNm", "workId", "workTypNm", "workNm", "workProgStatNm",
-                        "emsExpStatNm", "deleteYn",
-                        "workEvntDtmUi", "workStaDateUi", "workEndDateUi", "emsNm", "emsIp",
+        sheetDto.setKeys(Arrays.asList("emsExpStatNm", "dmnDivNm", "workId", "workTypNm", "workNm",
+                        "workProgStatNm", "deleteYn",
+                        "tangoLastChgDateUi", "workEvntDtmUi", "workStaDateUi", "workEndDateUi", "emsNm", "emsIp",
                         "eqpId", "eqpNm", "svrIp", "enbId", "vendorNm",
                         "cmdWorkTypNm", "cmdTypNm", "expValidYn", "expEmsNm", "expSuccYn", "expDtm"));
         sheetDto.setDataList(dataList);
@@ -372,7 +370,7 @@ public class WorkListService {
         var dbItem = workDbMap.get(workId);
         if (dbItem != null) {
             item.put("workAprvDtm", workAprvDtm);
-            item.put("frstRegId", dbItem.get("frstRegId"));
+            item.put("workRegrtId", dbItem.get("workRegrtId"));
             item.put("workEvntDtm", dbItem.get("workEvntDtm"));
             var emsExpStatCd = (String) dbItem.get("emsExpStatCd");
             var emsExpStatNm = emsExpStatMap.getOrDefault(emsExpStatCd, "-");
@@ -381,7 +379,7 @@ public class WorkListService {
             item.put("emsExpStatNm", emsExpStatNm);
         } else {
             item.put("workAprvDtm", workAprvDtm);
-            item.put("frstRegId", null);
+            item.put("workRegrtId", null);
             item.put("workEvntDtm", null);
             item.put("emsExpStatCd", null);
             item.put("emsExpStatNm", null);

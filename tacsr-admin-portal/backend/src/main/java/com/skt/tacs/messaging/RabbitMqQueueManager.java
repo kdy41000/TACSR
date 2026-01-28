@@ -1,5 +1,8 @@
 package com.skt.tacs.messaging;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.stereotype.Component;
@@ -8,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.rabbitmq.client.GetResponse;
 import com.skt.tacs.config.RabbitConfig;
 
 @Slf4j
@@ -22,9 +26,12 @@ public class RabbitMqQueueManager {
             var workMqName = param.get("workMqName") == null ? "unknown" : (String) param.get("workMqName");
             var realMqName = param.get("realMqName") == null ? "unknown" : (String) param.get("realMqName");
 
-            channel.queueDeclare(workMqName, true, false, false, null);
+            Map<String, Object> args = new HashMap<>();
+            args.put("x-queue-type", "quorum");
+
+            channel.queueDeclare(workMqName, true, false, false, args);
             log.info("[RabbitMQ] Job deployment key ({}) generated successfully.", workMqName);
-            channel.queueDeclare(realMqName, true, false, false, null);
+            channel.queueDeclare(realMqName, true, false, false, args);
             log.info("[RabbitMQ] Realtime Approved deployment key ({}) generated successfully.", realMqName);
         } catch (Exception e) {
             log.error("[RabbitMQ|ERROR]: {}", e.getMessage(), e);
@@ -59,6 +66,34 @@ public class RabbitMqQueueManager {
         } catch (Exception e) {
             log.error("[RabbitMQ|ERROR]: {}", e.getMessage(), e);
             throw e;
+        }
+    }
+
+    public List<byte[]> backupQueueMessages(String queueNm)
+            throws Exception {
+        List<byte[]> messages = new ArrayList<>();
+        try (var conn = rabbitConfig.createConnectionFactory().newConnection();
+                var channel = conn.createChannel()) {
+            while (true) {
+                GetResponse response = channel.basicGet(queueNm, false);
+                if (response == null) {
+                    break; // 큐에 메시지 없음
+                }
+                messages.add(response.getBody());
+                channel.basicAck(response.getEnvelope().getDeliveryTag(), false);
+            }
+        }
+        return messages;
+    }
+
+    public void restoreMessagesToQueue(String queueNm, List<byte[]> message)
+            throws Exception {
+        List<byte[]> messages = new ArrayList<>();
+        try (var conn = rabbitConfig.createConnectionFactory().newConnection();
+                var channel = conn.createChannel()) {
+            for (byte[] body : messages) {
+                channel.basicPublish("", queueNm, null, body);
+            }
         }
     }
 }

@@ -102,4 +102,13 @@ public class ApiKeyService {
         var result = apiKeyMapper.updateDelYn(param);
         return result > 0 ? true : false;
     }
+
+    @Transactional
+    public Boolean apiKeyRestore(Map<String, Object> param, HttpServletRequest request) {
+        var token = (String) request.getAttribute("accessToken");
+        var userId = jwtUtil.getUserId(token, JwtUtil.ACCESS_TOKEN);
+        param.put("userId", userId);
+        var result = apiKeyMapper.restoreApiKey(param);
+        return result > 0 ? true : false;
+    }
 }

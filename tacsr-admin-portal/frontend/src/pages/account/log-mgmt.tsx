@@ -146,6 +146,7 @@ const LogMgmt: React.FC = () => {
                   { label: "사용자 이름", value: "name" },
                   { label: "접속 IP", value: "ip" },
                   { label: "메뉴명", value: "menu" },
+                  { label: "작업", value: "searchAct" },
                 ]}
                 value={searchType}
                 onOptionSelect={(e: SelectboxOption) => setSearchType(e.value)}

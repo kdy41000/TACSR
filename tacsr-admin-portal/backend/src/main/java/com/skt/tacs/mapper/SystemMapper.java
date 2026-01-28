@@ -21,6 +21,8 @@ public interface SystemMapper {
 
     Integer deleteEmsMqConf(Map<String, Object> param);
 
+    Integer updateApiKeysByEqpId(Map<String, Object> param);
+
     Integer selectSystemHistoryTotalCount(Map<String, Object> param);
 
     List<CamelCaseMap> selectSystemHistoryList(Map<String, Object> param);

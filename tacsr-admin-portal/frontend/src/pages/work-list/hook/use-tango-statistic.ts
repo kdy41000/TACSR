@@ -5,7 +5,8 @@ import { getTodayRange } from "../../../utils";
 import { TangoStat, TangoTypeKeys } from "../types/statistics";
 import dayjs from "dayjs";
 import { $axios } from "../../../api";
-import { DateRange } from "../../../types";
+import { ApiRes, DateRange } from "../../../types";
+import { TangoStatisticList } from "../types/work-list-payload";
 
 export const useTangoStatistic = () => {
   const { alert } = useModal();
@@ -30,14 +31,14 @@ export const useTangoStatistic = () => {
       return;
     }
 
-    const params = {
+    const params: TangoStatisticList = {
       startDate: dayjs(dateRange.startDate).format("YYYYMMDDHHmm"),
       endDate: dayjs(dateRange.endDate).format("YYYYMMDDHHmm"),
     };
 
     action("list", params, async () => {
       try {
-        const response = await $axios.post(
+        const response = await $axios.post<ApiRes>(
           "/workList/tangoStatisticList",
           params
         );

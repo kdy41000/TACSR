@@ -19,7 +19,7 @@ const QueueNmModal: React.FC<QueueNmModalProps> = ({
 
   useEffect(() => {
     if (isOpen) {
-      setModalTitle(data.type + "Queue 이름");
+      setModalTitle(`${data.type} Queue 이름`);
       setQueueNm(data.queueNm);
       setCopied(false);
     } else {
@@ -49,7 +49,7 @@ const QueueNmModal: React.FC<QueueNmModalProps> = ({
         <div className="mu-dialog-input-wrapper">
           <Input type="text" value={queueNm} readOnly />
           <button type="button" onClick={handleCopy} className="mu-dialog-copy">
-            {copied ? "✔" : "📋"}
+            {copied ? "✓" : "⧉"}
           </button>
         </div>
       </div>

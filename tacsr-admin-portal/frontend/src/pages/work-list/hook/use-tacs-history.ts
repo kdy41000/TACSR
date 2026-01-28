@@ -1,28 +1,52 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import { $axios } from "../../../api";
 import { useGridData } from "../../../hooks/data-grid";
-import { DateRange, PaginationState, SortModelItem } from "../../../types";
+import {
+  ApiRes,
+  DateRange,
+  PaginationState,
+  SelectboxOption,
+  SortModelItem,
+} from "../../../types";
 import { useCommonStore, useLoadingStore } from "../../../store";
 import dayjs from "dayjs";
 import { downloadExcel, getEmsExpStatCds, getTodayRange } from "../../../utils";
 import { useModal } from "../../../hooks/modal";
 import { workDateType } from "../../../constants/constants";
 import { useActionLogger } from "../../../hooks/action-logger";
+import {
+  DownloadExcelTacsHistory,
+  TacsHistoryList,
+} from "../types/work-list-payload";
+import { useLocation } from "react-router-dom";
 
 export const useTacsHistory = () => {
   const { alert } = useModal();
+  const location = useLocation();
   const codeStore = useCommonStore();
   const { setLoading } = useLoadingStore();
   const [isCodeLoaded, setIsCodeLoaded] = useState(false);
   const isPopup = !!window.opener;
   const [isMessageReceived, setIsMessageReceived] = useState(false);
   const [searchDateType, setSearchDateType] = useState<string | null>(
-    workDateType[0].value
+    workDateType[0].value,
   );
   const [dateRange, setDateRange] = useState<DateRange>(() => getTodayRange());
   const [searchEmsExpStatCd, setSearchEmsExpStatCd] = useState<string | null>(
-    ""
+    "",
   );
+
+  const domainOptions: SelectboxOption[] = useMemo(() => {
+    const arr = codeStore.codes["DMN_DIV_CD"] || [];
+    const removeValues = ["200000", "300000"];
+    const filtered = arr.filter((opt) => !removeValues.includes(opt.value));
+    const idx = arr.findIndex((opt) => opt.value === "200000");
+    const newItem = { value: "105", label: "Core-장비" };
+    if (idx >= 0) filtered.splice(idx, 0, newItem);
+    else filtered.unshift(newItem);
+    return filtered;
+  }, [codeStore.codes]);
+
   const [searchDomainCd, setSearchDomainCd] = useState<string | null>("");
   const [searchWorkId, setSearchWorkId] = useState<string>("");
   const [searchWorkNm, setSearchWorkNm] = useState<string>("");
@@ -60,7 +84,7 @@ export const useTacsHistory = () => {
       alert("조회 범위가 잘못되었습니다.");
       return;
     }
-    const params = {
+    const params: TacsHistoryList = {
       ...getGridParams(sort, page),
       searchDateType,
       searchEmsExpStatCds:
@@ -77,7 +101,10 @@ export const useTacsHistory = () => {
     action("list", params, async () => {
       try {
         setIsLoading(true);
-        const response = await $axios.post("/workList/tacsHistoryList", params);
+        const response = await $axios.post<ApiRes>(
+          "/workList/tacsHistoryList",
+          params,
+        );
         if (response.data.success) {
           setRowData(response.data.result.items);
           setTotalCount(response.data.result.totalCount);
@@ -102,7 +129,7 @@ export const useTacsHistory = () => {
       handleSortChange(sortModel);
       await fetchData(sortModel, pagination);
     },
-    [handleSortChange, pagination]
+    [handleSortChange, pagination],
   );
 
   const handlePageChangeEvent = useCallback(
@@ -110,7 +137,7 @@ export const useTacsHistory = () => {
       handlePageChange(page);
       await fetchData(sorting, page);
     },
-    [handlePageChange, sorting]
+    [handlePageChange, sorting],
   );
 
   const handleRowClick = async (data: any) => {
@@ -126,7 +153,7 @@ export const useTacsHistory = () => {
   };
 
   const handleDataExcelDownload = useCallback(() => {
-    const params = {
+    const params: DownloadExcelTacsHistory = {
       searchDateType,
       searchEmsExpStatCds:
         searchEmsExpStatCd != null
@@ -170,7 +197,6 @@ export const useTacsHistory = () => {
 
   useEffect(() => {
     if (!isPopup) return;
-    setLoading(true);
     window.opener?.postMessage({ type: "READY" }, window.location.origin);
 
     const handleMessage = (event: MessageEvent) => {
@@ -195,10 +221,9 @@ export const useTacsHistory = () => {
   }, []);
 
   useEffect(() => {
-    if (isPopup && isMessageReceived) {
-      handleSearch();
-    }
-  }, [isMessageReceived]);
+    if (!isPopup) return;
+    handleSearch();
+  }, [isMessageReceived, location.pathname]);
 
   useEffect(() => {
     if (!isPopup && isCodeLoaded) {
@@ -219,6 +244,7 @@ export const useTacsHistory = () => {
     setDateRange,
     searchEmsExpStatCd,
     setSearchEmsExpStatCd,
+    domainOptions,
     searchDomainCd,
     setSearchDomainCd,
     searchWorkId,

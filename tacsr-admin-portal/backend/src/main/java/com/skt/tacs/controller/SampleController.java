@@ -149,4 +149,13 @@ public class SampleController {
             return ApiResponse.fail();
         }
     }
+
+    @PostMapping("/recreateQuorumQueues")
+    public ApiResponse<?> recreateQuorumQueues() {
+        try {
+            return ApiResponse.ok(sampleService.recreateQuorumQueues());
+        } catch (Exception e) {
+            return ApiResponse.fail();
+        }
+    }
 }

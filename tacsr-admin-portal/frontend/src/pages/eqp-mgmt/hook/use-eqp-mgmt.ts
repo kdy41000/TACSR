@@ -5,6 +5,14 @@ import { useGridData } from "../../../hooks/data-grid";
 import { useModal } from "../../../hooks/modal";
 import { useCommonStore, useLoadingStore } from "../../../store";
 import { downloadExcel } from "../../../utils";
+import {
+  CheckIp,
+  DownloadExcelEqpList,
+  EqpList,
+  EqpMgmtDelete,
+  EqpMgmtPayload,
+} from "../types/eqp-mgmt-payload";
+import { ApiRes } from "../../../types";
 
 export const useEqpMgmt = () => {
   const { alert, confirmDelete } = useModal();
@@ -45,7 +53,7 @@ export const useEqpMgmt = () => {
 
   const fetchData = useCallback(
     async (sort = sorting, page = pagination) => {
-      const params = {
+      const params: EqpList = {
         ...getGridParams(sort, page),
         searchMtsoId,
         searchEqpClId,
@@ -55,7 +63,10 @@ export const useEqpMgmt = () => {
       action("list", params, async () => {
         try {
           setIsLoading(true);
-          const response = await $axios.post("/eqpMgmt/eqpList", params);
+          const response = await $axios.post<ApiRes>(
+            "/eqpMgmt/eqpList",
+            params
+          );
           if (response.data.success) {
             setRowData(response.data.result.items);
             setTotalCount(response.data.result.totalCount);
@@ -91,7 +102,7 @@ export const useEqpMgmt = () => {
   }, [fetchData, setResetGrid, sorting]);
 
   const handleDataExcelDownload = useCallback(() => {
-    const params = {
+    const params: DownloadExcelEqpList = {
       searchMtsoId,
       searchEqpClId,
       searchEqpNm,
@@ -135,9 +146,12 @@ export const useEqpMgmt = () => {
     [parentEqpModal]
   );
   const handelOnModify = useCallback(
-    async (param: any) => {
+    async (param: EqpMgmtPayload) => {
       action("update", param, async () => {
-        const response = await $axios.post("/eqpMgmt/eqpMgmtModify", param);
+        const response = await $axios.post<ApiRes>(
+          "/eqpMgmt/eqpMgmtModify",
+          param
+        );
         if (response.data.success && response.data.result) {
           alert("수정 되었습니다.");
           fetchData();
@@ -151,9 +165,12 @@ export const useEqpMgmt = () => {
   );
 
   const handelOnCreate = useCallback(
-    async (param: any) => {
+    async (param: EqpMgmtPayload) => {
       action("insert", param, async () => {
-        const response = await $axios.post("/eqpMgmt/eqpMgmtCreate", param);
+        const response = await $axios.post<ApiRes>(
+          "/eqpMgmt/eqpMgmtCreate",
+          param
+        );
         if (response.data.success && response.data.result) {
           alert("저장 되었습니다.");
           fetchData();
@@ -174,7 +191,7 @@ export const useEqpMgmt = () => {
 
   const handleOnSave = useCallback(
     async (payload: any) => {
-      const param = {
+      const param: CheckIp = {
         eqpId: payload.eqpId || "",
         repIpAddr: payload.repIpAddr,
         repIpAddr1: payload.repIpAddr1,
@@ -184,11 +201,11 @@ export const useEqpMgmt = () => {
         repIpAddr5: payload.repIpAddr5,
       };
       action("list", param, async () => {
-        const response = await $axios.post("/eqpMgmt/checkIp", param);
+        const response = await $axios.post<ApiRes>("/eqpMgmt/checkIp", param);
         if (response.data.success) {
           if (response.data.result.validation) {
             alert(
-              response.data.result.validation + " : IP 가 유효하지 않습니다."
+              `${response.data.result.validation} : IP 가 유효하지 않습니다.`
             );
           } else if (
             response.data.result.eqpList &&
@@ -212,20 +229,17 @@ export const useEqpMgmt = () => {
   const handleDelete = useCallback(
     async (payload: any) => {
       const ok = await confirmDelete(
-        "[" +
-          payload.eqpId +
-          "]" +
-          payload.eqpNm +
-          "(" +
-          payload.repIpAddr +
-          ")"
+        `[${payload.eqpId}]${payload.eqpNm}(${payload.repIpAddr})`
       );
       if (!ok) return;
-      const params = {
+      const params: EqpMgmtDelete = {
         eqpId: payload.eqpId,
       };
       action("delete", params, async () => {
-        const response = await $axios.post("/eqpMgmt/eqpMgmtDelete", params);
+        const response = await $axios.post<ApiRes>(
+          "/eqpMgmt/eqpMgmtDelete",
+          params
+        );
         if (response.data.success && response.data.result) {
           alert("삭제 되었습니다.");
           fetchData();

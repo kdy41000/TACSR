@@ -4,6 +4,8 @@ import { useGridData } from "../../../hooks/data-grid";
 import { useModal } from "../../../hooks/modal";
 import { useActionLogger } from "../../../hooks/action-logger";
 import { useCommonStore } from "../../../store";
+import { AuthMgmtList, AuthMgmtModify } from "../types/account-payload";
+import { ApiRes } from "../../../types";
 
 export const useAuthMgmt = () => {
   const { alert } = useModal();
@@ -110,12 +112,15 @@ export const useAuthMgmt = () => {
   );
 
   const fetchData = useCallback(async () => {
-    const params = { authLevel, menuName };
+    const params: AuthMgmtList = { authLevel, menuName };
 
     action("list", params, async () => {
       try {
         setIsLoading(true);
-        const response = await $axios.post("/account/authMgmtList", params);
+        const response = await $axios.post<ApiRes>(
+          "/account/authMgmtList",
+          params
+        );
         if (response.data.success) {
           const items: any[] = response.data.result.items;
           const tree = convertMenuTree(items);
@@ -155,29 +160,24 @@ export const useAuthMgmt = () => {
       return;
     }
 
-    const params = selectedRows.map((row) => ({
+    const objs = selectedRows.map((row) => ({
       menuId: row.menuId,
       menuAuth: row.menuAuth,
     }));
+    const params: AuthMgmtModify = { lists: objs };
+    action("update", params, async () => {
+      const response = await $axios.post<ApiRes>(
+        "/account/authMgmtModify",
+        params
+      );
 
-    action(
-      "update",
-      {
-        lists: params,
-      },
-      async () => {
-        const response = await $axios.post("/account/authMgmtModify", {
-          lists: params,
-        });
-
-        if (response.data.success && response.data.result) {
-          alert("수정 되었습니다.");
-          handleSearch();
-        } else {
-          alert("오류가 발생하였습니다.");
-        }
+      if (response.data.success && response.data.result) {
+        alert("수정 되었습니다.");
+        handleSearch();
+      } else {
+        alert("오류가 발생하였습니다.");
       }
-    );
+    });
   }, [selectedRows, handleSearch, alert, action]);
 
   return {

@@ -111,6 +111,15 @@ export const getTodayRange = () => {
   return { startDate: startOfToday, endDate: endOfNow };
 };
 
+export const toYYYYMMDDHHmm = (value?: string) => {
+  if (!value) return null;
+  const onlyNumber = value.replace(/[^0-9]/g, "");
+  if (onlyNumber.length < 12) {
+    throw new Error(`Invalid date format: ${value}`);
+  }
+  return onlyNumber.substring(0, 12);
+};
+
 export const getEmsExpStatCds = (data: string) => {
   if (data === "Y") return ["13"];
   if (data === "N") return ["11", "12", "21", "22", "23", "24", "25"];

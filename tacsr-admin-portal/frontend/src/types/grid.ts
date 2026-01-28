@@ -44,3 +44,10 @@ export type ColInfo = {
   field?: string;
   headerName: string;
 };
+
+export type GridPayload = {
+  sortModel?: any[];
+  pageSize?: number;
+  startIndex?: number;
+  endIndex?: number;
+};

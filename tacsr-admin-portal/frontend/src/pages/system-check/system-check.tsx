@@ -61,7 +61,7 @@ const SystemCheck: React.FC = () => {
                 <Selectbox
                   label={"Host"}
                   labelClass="step-content-label"
-                  options={codeStore.codes["SSO_LIST"] ?? []}
+                  options={codeStore.codes["SSO_LIST"]}
                   value={host}
                   onOptionSelect={(e: SelectboxOption) => setHost(e.value)}
                 />

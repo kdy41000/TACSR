@@ -5,6 +5,8 @@ import {
   getAuditLogDetailConfig,
   type FieldConfig,
 } from "../config/audit-log-detail-config";
+import parse from "html-react-parser";
+import DOMPurify from "dompurify";
 
 interface AuditLogDetailModalProps {
   isOpen: boolean;
@@ -223,7 +225,7 @@ const FieldRenderer = ({
         typeof formattedValue === "string" &&
         formattedValue.includes("<br/>")
       ) {
-        return <span dangerouslySetInnerHTML={{ __html: formattedValue }} />;
+        return <span>{parse(DOMPurify.sanitize(formattedValue))}</span>;
       }
       return <span>{formattedValue || "-"}</span>;
   }
@@ -404,7 +406,7 @@ const AuditLogDetailModal: React.FC<AuditLogDetailModalProps> = ({
 
   const footer = (
     <div className="modal-footer flex justify-end gap-2">
-      <Button onClick={onClose} variant="secondary" label="닫기" />
+      <Button onClick={onClose} label="닫기" />
     </div>
   );
 

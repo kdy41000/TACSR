@@ -103,12 +103,12 @@ const AccountMgmt: React.FC = () => {
         width: 160,
         cellRenderer: (params: any) => (
           <>
+            <span>{params.data.loginFailCnt}</span>
             <Button
               label={"초기화"}
               className="mu-btn-outline mu-btn-negative"
               onClick={() => handleInitFailCnt(params.data.userId)}
             />
-            <span>{params.data.loginFailCnt}</span>
           </>
         ),
       },
@@ -165,7 +165,7 @@ const AccountMgmt: React.FC = () => {
               labelClass="mu-search-label"
               label={"권한"}
               optionAll
-              options={codeStore.codes["ROLL_ID"] ?? []}
+              options={codeStore.codes["ROLL_ID"]}
               value={userLevel}
               onOptionSelect={(e: SelectboxOption) => setUserLevel(e.value)}
             />

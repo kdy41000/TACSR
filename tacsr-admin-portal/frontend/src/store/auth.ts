@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import axios from "axios";
+import { ApiRes, LoginProc } from "../types";
 
 interface UserInfo {
   userId: string;
@@ -83,11 +84,12 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   login: async (userId: string, userPw: string, loginType: string) => {
     try {
-      const response = await axios.post("/api/login/loginProc", {
+      const params: LoginProc = {
         userId,
         userPw,
         loginType,
-      });
+      };
+      const response = await axios.post<ApiRes>("/api/login/loginProc", params);
       if (response.data?.success) {
         const result = response.data.result ?? {};
         set({
@@ -111,7 +113,11 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   logout: async () => {
     try {
-      await axios.post("/api/login/logout", {}, { withCredentials: true });
+      await axios.post<ApiRes>(
+        "/api/login/logout",
+        {},
+        { withCredentials: true }
+      );
     } catch (e) {
       console.error("logout error", e);
     }

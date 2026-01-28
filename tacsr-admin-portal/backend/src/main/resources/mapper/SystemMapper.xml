@@ -56,7 +56,9 @@
                 SELECT JSON_ARRAYAGG(
                     JSON_OBJECT(
                         'apiKey', ek.API_KEY,
-                        'ttlExpDtm', DATE_FORMAT(ek.TTL_EXP_DTM, '%Y-%m-%d %H:%i:%s')
+                        'ttlExpDtm', DATE_FORMAT(ek.TTL_EXP_DTM, '%Y-%m-%d %H:%i:%s'),
+                        'activeYn', ek.ACTIVE_YN,
+                        'delYn', ek.DEL_YN
                     )
                 )
                 FROM EMS_API_KEY ek
@@ -167,6 +169,16 @@
         DELETE FROM EMS_MQ_CONF
          WHERE EQP_ID = #{eqpId}
     </delete>
+
+    <update id="updateApiKeysByEqpId" parameterType="map">
+        UPDATE EMS_API_KEY
+			SET DEL_YN = 'Y'
+			, ACTIVE_YN = 'N'
+		    , LAST_UPD_ID = #{userId}
+			, LAST_UPD_DTM = now()
+		WHERE EQP_ID = #{eqpId}
+        AND DEL_YN = 'N'
+    </update>
 
     <select id="selectSystemHistoryTotalCount" resultType="int" parameterType="map">
         SELECT

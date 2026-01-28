@@ -9,6 +9,7 @@
             EQP_CL_ID as VALUE
             , EQP_CL_NM as LABEL
         FROM LINK_EQP
+        WHERE EQP_CL_ID != '' AND EQP_CL_NM != ''
         GROUP BY EQP_CL_ID, EQP_CL_NM 
         ORDER BY EQP_CL_ID
 	</select>
@@ -16,7 +17,9 @@
     <select id="selectRmStatisticList" resultType="CamelCaseMap" parameterType="map">
         SELECT
             CASE WHEN RM_STAT_CD IS NULL THEN 'TOTAL'
-                ELSE RM_STAT_CD 
+                 WHEN RM_STAT_CD = 'SUCCESS' THEN 'Y'
+                 WHEN RM_STAT_CD = 'FAIL' THEN 'N'
+                 ELSE RM_STAT_CD 
             END AS STAT_CD,
             SUM(IF(RM_TYP_CD='R001', CNT,0)) AS R001,
             SUM(IF(RM_TYP_CD='R002', CNT,0)) AS R002,
@@ -27,8 +30,8 @@
         FROM (
             SELECT RM_STAT_CD, RM_TYP_CD, COUNT(*) AS CNT
             FROM AUDIT_EVNT_LOG
-            WHERE DATE_FORMAT(EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[>=]]> #{startDate}
-            AND DATE_FORMAT(EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[<]]> #{endDate}
+            WHERE EVNT_DTM <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s')
+            AND EVNT_DTM <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
             AND EVNT_TYP_CD = #{evntCd}
             GROUP BY RM_STAT_CD, RM_TYP_CD
         ) x
@@ -141,8 +144,8 @@
 		FROM
     		AUDIT_EVNT_LOG log
     	WHERE 
-			DATE_FORMAT(log.EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[>=]]> #{startDate}
-            AND DATE_FORMAT(log.EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[<]]> #{endDate}
+			log.EVNT_DTM <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s')
+            AND log.EVNT_DTM <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
     		<if test='evntCd != null and evntCd != ""'>
    				AND	log.EVNT_TYP_CD = #{evntCd}
    			</if>
@@ -150,7 +153,14 @@
                 AND log.RM_TYP_CD = #{rmTypeCd}
             </if>
             <if test='rmStatus != null and rmStatus != ""'>
-                AND log.RM_STAT_CD = #{rmStatus}
+                <choose>
+                    <when test='rmStatus == "Y"'>
+                        AND log.RM_STAT_CD = 'SUCCESS'
+                    </when>
+                    <when test='rmStatus == "N"'>
+                        AND log.RM_STAT_CD = 'FAIL'
+                    </when>
+                </choose>
             </if>
     		<if test='searchRmUnqId != null and searchRmUnqId != ""'>
    				AND log.RM_UNQ_ID LIKE CONCAT('%',#{searchRmUnqId},'%')
@@ -227,7 +237,12 @@
             log.BLK_RSN,
             domain.CD_VALUE AS DOMAIN_NM,
             rmType.CD_VALUE AS RM_TYP_NM,
-            log.RM_STAT_CD
+            log.RM_STAT_CD,
+            CASE 
+                WHEN log.RM_STAT_CD = 'SUCCESS' THEN '성공'
+                WHEN log.RM_STAT_CD = 'FAIL' THEN '실패'
+                ELSE ''
+            END AS RM_STAT_NM
 		FROM
     		AUDIT_EVNT_LOG log 
             LEFT OUTER JOIN code_data domain
@@ -237,8 +252,8 @@
                 ON log.RM_TYP_CD = rmType.CD_ID
                 AND rmType.GRP_NM = 'RM_TYP_CD'
     	WHERE 
-			DATE_FORMAT(log.EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[>=]]> #{startDate}
-            AND DATE_FORMAT(log.EVNT_DTM, '%Y%m%d%H%i%s') <![CDATA[<]]> #{endDate}
+			log.EVNT_DTM <![CDATA[>=]]> STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s')
+            AND log.EVNT_DTM <![CDATA[<]]> STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
     		<if test='evntCd != null and evntCd != ""'>
    				AND	log.EVNT_TYP_CD = #{evntCd}
    			</if>
@@ -246,7 +261,14 @@
                 AND log.RM_TYP_CD = #{rmTypeCd}
             </if>
             <if test='rmStatus != null and rmStatus != ""'>
-                AND log.RM_STAT_CD = #{rmStatus}
+                <choose>
+                    <when test='rmStatus == "Y"'>
+                        AND log.RM_STAT_CD = 'SUCCESS'
+                    </when>
+                    <when test='rmStatus == "N"'>
+                        AND log.RM_STAT_CD = 'FAIL'
+                    </when>
+                </choose>
             </if>
     		<if test='searchRmUnqId != null and searchRmUnqId != ""'>
    				AND log.RM_UNQ_ID LIKE CONCAT('%',#{searchRmUnqId},'%')

@@ -30,7 +30,7 @@
 			COUNT(*)
 		FROM EMS_API_KEY eak
 		LEFT OUTER JOIN LINK_EQP le
-			ON eak.EQP_ID = le.EQP_Id
+			ON eak.EQP_ID = le.EQP_ID
 		WHERE 1 = 1
         <include refid="queryCond"/>
 	</select>
@@ -49,7 +49,7 @@
 			, eak.DEL_YN
 		FROM EMS_API_KEY eak
 		LEFT OUTER JOIN LINK_EQP le
-			ON eak.EQP_ID = le.EQP_Id
+			ON eak.EQP_ID = le.EQP_ID
 		WHERE 1 = 1
 		<include refid="queryCond"/>
 		<choose>
@@ -139,5 +139,23 @@
 			, LAST_UPD_DTM = now()
 		WHERE MGR_ID = #{mgrId}
 	</update>
+
+	<update id="restoreApiKey" parameterType="map">
+		UPDATE EMS_API_KEY
+			SET DEL_YN = 'N'
+			, LAST_UPD_ID = #{userId}
+			, LAST_UPD_DTM = now()
+		WHERE MGR_ID = #{mgrId}
+	</update>
+
+	<select id="validateApiKey" resultType="int" parameterType="map">
+		SELECT COUNT(*)
+		FROM EMS_API_KEY
+		WHERE API_KEY = #{authKey}
+		AND ACTIVE_YN = 'Y'
+		AND DEL_YN = 'N'
+		AND (TTL_EXP_DTM IS NULL OR TTL_EXP_DTM <![CDATA[>]]> NOW())
+		LIMIT 1
+	</select>
 
 </mapper>

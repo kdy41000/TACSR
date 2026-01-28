@@ -259,7 +259,7 @@
 			, MTSO_NM      = #{mtsoNm}    
 			<choose>
 				<when test="eqpTypCd == 'EMS'">, LEVEL = #{level}</when>
-				<when test="eqpTypCd == 'NE'">, LEVEL = ''</when>
+				<otherwise>, LEVEL = ''</otherwise>
 			</choose>
             , LAST_UPD_ID = #{userId}
             , LAST_UPD_DTM = now()
@@ -276,4 +276,16 @@
 		DELETE FROM EMS_API_KEY
 		 WHERE EQP_ID = #{eqpId}
 	</delete>
+
+    <select id="selectEmsMqConfCount" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM EMS_MQ_CONF WHERE EQP_ID = #{eqpId}
+    </select>
+
+    <update id="updateEmsMqConfIp" parameterType="map">
+        UPDATE EMS_MQ_CONF
+           SET EMS_IP = #{repIpAddr}
+             , LAST_UPD_ID = #{userId}
+             , LAST_UPD_DTM = now()
+         WHERE EQP_ID =#{eqpId}
+    </update>
 </mapper>

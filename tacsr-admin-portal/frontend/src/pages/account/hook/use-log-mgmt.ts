@@ -2,10 +2,16 @@ import { useState, useCallback } from "react";
 import { $axios } from "../../../api";
 import dayjs from "dayjs";
 import { useGridData } from "../../../hooks/data-grid";
-import { DateRange, PaginationState, SortModelItem } from "../../../types";
+import {
+  ApiRes,
+  DateRange,
+  PaginationState,
+  SortModelItem,
+} from "../../../types";
 import { getTodayRange } from "../../../utils";
 import { useActionLogger } from "../../../hooks/action-logger";
 import { useModal } from "../../../hooks/modal";
+import { LogMgmtList } from "../types/account-payload";
 
 export const useLogMgmt = () => {
   const [dateRange, setDateRange] = useState<DateRange>(() => getTodayRange());
@@ -39,7 +45,7 @@ export const useLogMgmt = () => {
 
   const fetchData = useCallback(
     async (sort = sorting, page = pagination) => {
-      const params = {
+      const params: LogMgmtList = {
         ...getGridParams(sort, page),
         searchType,
         searchValue,
@@ -50,7 +56,10 @@ export const useLogMgmt = () => {
       action("list", params, async () => {
         try {
           setIsLoading(true);
-          const response = await $axios.post("/account/logMgmtList", params);
+          const response = await $axios.post<ApiRes>(
+            "/account/logMgmtList",
+            params
+          );
           if (response.data.success) {
             setRowData(response.data.result.items);
             setTotalCount(response.data.result.totalCount);

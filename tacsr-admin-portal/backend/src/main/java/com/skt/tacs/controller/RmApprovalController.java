@@ -82,9 +82,9 @@ public class RmApprovalController {
         var validator = ParamValidator.of(param);
         validator.rule("rmUnqId", String.class, false);
         validator.rule("rmTypCd", String.class);
-        validator.rule("rmAprvList", List.class, false);
+        validator.rule("rmAprvList", Object.class, false);
         validator.rule("rmOprrId", String.class, false);
-        validator.rule("rmAprWorkStaDate", String.class, false);
+        validator.rule("rmAprvWorkStaDate", String.class, false);
         validator.rule("rmAprvWorkEndDate", String.class, false);
         validator.rule("passwd", String.class);
         validator.validate();

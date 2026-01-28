@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { $axios } from "../api";
+import { ApiRes, GetCodeList } from "../types";
 
 interface CommonState {
   codes: Record<string, any[]>;
@@ -15,8 +16,10 @@ export const useCommonStore = create<CommonState>((set, get) => ({
   fetchCodeList: async (codeGroup: string) => {
     const codes = get().codes;
     if (codes[codeGroup]) return;
-
-    const res = await $axios.post("/common/getCodeList", { codeGroup });
+    const params: GetCodeList = {
+      codeGroup,
+    };
+    const res = await $axios.post<ApiRes>("/common/getCodeList", params);
 
     if (res.data?.success) {
       const formatted = res.data.result.map((item: any) => ({
@@ -33,7 +36,7 @@ export const useCommonStore = create<CommonState>((set, get) => ({
     const codes = get().codes;
     if (codes["EQP_CL"]) return;
 
-    const res = await $axios.post("/rmApproval/eqpClList");
+    const res = await $axios.post<ApiRes>("/rmApproval/eqpClList");
 
     if (res.data?.success) {
       set({
@@ -42,7 +45,7 @@ export const useCommonStore = create<CommonState>((set, get) => ({
     }
   },
   fetchCodeGroupList: async () => {
-    const res = await $axios.post("/codeMgmt/codeGroupList", {});
+    const res = await $axios.post<ApiRes>("/codeMgmt/codeGroupList", {});
     if (res.data?.success) {
       const formatted = res.data.result.map((item: any) => ({
         label: item.grpNm,

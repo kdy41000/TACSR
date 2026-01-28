@@ -2,8 +2,9 @@ import { useState, useCallback } from "react";
 import { $axios } from "../../../api";
 import { formatDateByType } from "../../../utils";
 import { useGridData } from "../../../hooks/data-grid";
-import { PaginationState, SortModelItem } from "../../../types";
+import { ApiRes, PaginationState, SortModelItem } from "../../../types";
 import { useActionLogger } from "../../../hooks/action-logger";
+import { StatisticsList } from "../types/account-payload";
 
 export const useAccessStatistic = () => {
   const [dateType, setDateType] = useState<string | null>("hour");
@@ -11,7 +12,7 @@ export const useAccessStatistic = () => {
     new Date(Date.now() - 3 * 60 * 60 * 1000)
   );
   const [endDate, setEndDate] = useState<Date>(new Date());
-  const [searchType, setSearchType] = useState<string | null>("id");
+  const [searchType, setSearchType] = useState<string | null>("userId");
   const [searchValue, setSearchValue] = useState<string>("");
 
   const [chkUser, setChkUser] = useState<boolean>(true);
@@ -41,7 +42,7 @@ export const useAccessStatistic = () => {
 
   const fetchData = useCallback(
     async (sort = sorting, page = pagination) => {
-      const params = {
+      const params: StatisticsList = {
         ...getGridParams(sort, page),
         dateType,
         startDate:
@@ -56,7 +57,10 @@ export const useAccessStatistic = () => {
       action("list", params, async () => {
         try {
           setIsLoading(true);
-          const response = await $axios.post("/account/statisticsList", params);
+          const response = await $axios.post<ApiRes>(
+            "/account/statisticsList",
+            params
+          );
           if (response.data.success) {
             setRowData(response.data.result.items);
             setTotalCount(response.data.result.totalCount);

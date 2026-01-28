@@ -38,6 +38,38 @@ const EqpInfoModal: React.FC<EqpInfoModalProps> = ({
   const columnDefs: DataGridColDef[] = useMemo(
     () => [
       {
+        field: "expSuccYn",
+        headerName: "전송 결과",
+        sortable: true,
+        filter: true,
+        cellStyle: { textAlign: "center" },
+        cellClass: (params) =>
+          params.value === "Y" ? "color-positive" : "color-negative",
+      },
+      {
+        field: "expDtm",
+        headerName: "EMS전송시간",
+        sortable: true,
+        filter: true,
+        width: 180,
+        tooltip: ["EMS전송시간: TACS가 EMS에 작업정보API Response 완료한 시간"],
+        cellStyle: { textAlign: "center" },
+      },
+      {
+        field: "reExport",
+        headerName: "재전송",
+        sortable: false,
+        filter: false,
+        width: 110,
+        cellRenderer: (params: any) => (
+          <Button
+            label={"재전송"}
+            className="mu-btn-outline mu-btn-negative"
+            onClick={() => handleReExport(params.data)}
+          />
+        ),
+      },
+      {
         field: "emsNm",
         headerName: "EMS 명",
         sortable: true,
@@ -151,38 +183,6 @@ const EqpInfoModal: React.FC<EqpInfoModalProps> = ({
         sortable: true,
         filter: true,
         cellStyle: { textAlign: "center" },
-      },
-      {
-        field: "expSuccYn",
-        headerName: "전송 결과",
-        sortable: true,
-        filter: true,
-        cellStyle: { textAlign: "center" },
-        cellClass: (params) =>
-          params.value === "Y" ? "color-positive" : "color-negative",
-      },
-      {
-        field: "expDtm",
-        headerName: "EMS전송시간",
-        sortable: true,
-        filter: true,
-        width: 180,
-        tooltip: ["EMS전송시간: TACS가 EMS에 작업정보API Response 완료한 시간"],
-        cellStyle: { textAlign: "center" },
-      },
-      {
-        field: "reExport",
-        headerName: "재전송",
-        sortable: false,
-        filter: false,
-        width: 130,
-        cellRenderer: (params: any) => (
-          <Button
-            label={"재전송"}
-            className="mu-btn-outline mu-btn-negative"
-            onClick={() => handleReExport(params.data)}
-          />
-        ),
       },
     ],
     [onCmdScript, handleReExport]

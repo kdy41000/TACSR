@@ -1,15 +1,32 @@
 import { useState, useCallback, useEffect } from "react";
 import { $axios } from "../../../api";
 import { useGridData } from "../../../hooks/data-grid";
-import { DateRange, PaginationState, SortModelItem } from "../../../types";
+import {
+  ApiRes,
+  DateRange,
+  PaginationState,
+  SortModelItem,
+} from "../../../types";
 import { useModal } from "../../../hooks/modal";
 import { useCommonStore, useLoadingStore } from "../../../store";
 import dayjs from "dayjs";
-import { downloadExcel, getTodayRange, toLocalDate } from "../../../utils";
+import {
+  downloadExcel,
+  getTodayRange,
+  toLocalDate,
+  toYYYYMMDDHHmm,
+} from "../../../utils";
 import { useActionLogger } from "../../../hooks/action-logger";
+import {
+  DownloadExcelRmHistory,
+  RmHistoryList,
+  RmSend,
+} from "../types/rm-approval-payload";
+import { useLocation } from "react-router-dom";
 
 export const useRmHistory = () => {
   const { alert, confirmPassword } = useModal();
+  const location = useLocation();
   const codeStore = useCommonStore();
   const rmDetailModal = useModal();
   const rmEquipModal = useModal();
@@ -54,7 +71,7 @@ export const useRmHistory = () => {
       return;
     }
 
-    const params = {
+    const params: RmHistoryList = {
       ...getGridParams(sort, page),
       rmTypeCd,
       rmStatus,
@@ -67,7 +84,10 @@ export const useRmHistory = () => {
     action("list", params, async () => {
       try {
         setIsLoading(true);
-        const response = await $axios.post("/rmApproval/rmHistoryList", params);
+        const response = await $axios.post<ApiRes>(
+          "/rmApproval/rmHistoryList",
+          params,
+        );
         if (response.data.success) {
           setRowData(response.data.result.items);
           setTotalCount(response.data.result.totalCount);
@@ -92,7 +112,7 @@ export const useRmHistory = () => {
       handleSortChange(sortModel);
       await fetchData(sortModel, pagination);
     },
-    [handleSortChange, pagination]
+    [handleSortChange, pagination],
   );
 
   const handlePageChangeEvent = useCallback(
@@ -100,7 +120,7 @@ export const useRmHistory = () => {
       handlePageChange(page);
       await fetchData(sorting, page);
     },
-    [handlePageChange, sorting]
+    [handlePageChange, sorting],
   );
 
   const handleRowClick = (data: any) => {
@@ -132,7 +152,11 @@ export const useRmHistory = () => {
     rmDetailModal.open();
   };
 
-  const handleSendRm = async (sendType: string, editEndDate: Date) => {
+  const handleSendRm = async (
+    sendType: string,
+    editEndDate: Date,
+    flag: string,
+  ) => {
     let parsedAprList: any[] = [];
 
     try {
@@ -141,14 +165,16 @@ export const useRmHistory = () => {
       console.warn(e);
     }
 
-    const jsonObj = {
+    const jsonObj: RmSend = {
       rmUnqId: rmDetailData.rmUnqId as string,
       rmTypCd: sendType as string,
       rmAprvList: parsedAprList as any,
       rmOprrId: rmDetailData.rmOprrId as string,
-      rmAprWorkStaDate: rmDetailData.rmAprvWorkStaDate as string | null,
-      rmAprvWorkEndDate: dayjs(editEndDate).format(
-        "YYYY-MM-DD HH:mm"
+      rmAprvWorkStaDate: toYYYYMMDDHHmm(rmDetailData.rmAprvWorkStaDate) as
+        | string
+        | null,
+      rmAprvWorkEndDate: toYYYYMMDDHHmm(
+        dayjs(editEndDate).format("YYYYMMDDHHmm"),
       ) as string,
       passwd: "" as string,
     };
@@ -158,10 +184,14 @@ export const useRmHistory = () => {
 
     jsonObj.passwd = passwd;
     action("rmApproval", jsonObj, async () => {
-      const res = await $axios.post("/rmApproval/send", jsonObj);
+      const res = await $axios.post<ApiRes>("/rmApproval/send", jsonObj);
       if (res?.data.success) {
         if (res?.data.result.resultStatusCode === 200) {
-          alert("RM승인이 정상 수행 되었습니다.");
+          if (flag === "A") {
+            alert("RM 승인 배포 성공");
+          } else {
+            alert("RM 종료 성공");
+          }
         } else {
           alert(res?.data.result?.map.message);
         }
@@ -174,8 +204,6 @@ export const useRmHistory = () => {
   const handleRmReAprv = (editEndDate: Date) => {
     const rmAprvWorkStaDate = toLocalDate(rmDetailData.rmAprvWorkStaDate);
     const rmAprvWorkEndDate = toLocalDate(rmDetailData.rmAprvWorkEndDate);
-    console.log("rmAprvWorkStaDate=>", rmAprvWorkStaDate);
-    console.log("rmAprvWorkEndDate=>", rmAprvWorkEndDate);
     if (rmAprvWorkStaDate && editEndDate && rmAprvWorkEndDate) {
       if (rmAprvWorkStaDate >= editEndDate) {
         alert("RM 시작시간보다 작을 수 없습니다.");
@@ -186,11 +214,9 @@ export const useRmHistory = () => {
         return;
       }
       if (rmAprvWorkEndDate > editEndDate) {
-        console.log("1");
-        handleSendRm("R004", editEndDate);
+        handleSendRm("R004", editEndDate, "A");
       } else if (rmAprvWorkEndDate < editEndDate) {
-        console.log("2");
-        handleSendRm("R005", editEndDate);
+        handleSendRm("R005", editEndDate, "A");
       } else {
         alert("RM 승인 종료시간과 동일합니다.");
       }
@@ -198,11 +224,11 @@ export const useRmHistory = () => {
   };
 
   const handleRmTerm = () => {
-    handleSendRm("R004", new Date());
+    handleSendRm("R004", new Date(), "T");
   };
 
   const handleDataExcelDownload = async () => {
-    const params = {
+    const params: DownloadExcelRmHistory = {
       rmTypeCd,
       rmStatus,
       searchRmUnqId,
@@ -214,7 +240,7 @@ export const useRmHistory = () => {
       await downloadExcel(
         "/rmApproval/downloadExcelRmHistory",
         params,
-        setLoading
+        setLoading,
       )
         .then(() => console.log("다운로드 완료"))
         .catch(() => console.log("다운로드 실패"));
@@ -229,7 +255,6 @@ export const useRmHistory = () => {
 
     fetchCodes();
     if (!isPopup) return;
-    setLoading(true);
     window.opener?.postMessage({ type: "READY" }, window.location.origin);
 
     const handleMessage = (event: MessageEvent) => {
@@ -250,10 +275,9 @@ export const useRmHistory = () => {
   }, []);
 
   useEffect(() => {
-    if (isPopup && isMessageReceived) {
-      handleSearch();
-    }
-  }, [isMessageReceived]);
+    if (!isPopup) return;
+    handleSearch();
+  }, [isMessageReceived, location.pathname]);
 
   useEffect(() => {
     if (!isPopup && isCodeLoaded) {

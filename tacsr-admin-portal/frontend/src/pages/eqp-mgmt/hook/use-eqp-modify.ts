@@ -114,7 +114,7 @@ export const useEqpModify = () => {
   const handleValidAlert = useCallback(
     (val: any, itemNm: string, actNm: string) => {
       if (!val) {
-        alert(itemNm + "을(를) " + actNm + "해 주세요");
+        alert(`${itemNm}을(를) ${actNm}"해 주세요.`);
         return false;
       }
       return true;
@@ -136,7 +136,8 @@ export const useEqpModify = () => {
     const param = {
       status,
       eqpTypCd,
-      emsEqpId,
+      emsEqpId:
+        eqpTypCd === "EMS" && selectLevel === "LEVEL-1" ? null : emsEqpId,
       eqpNm,
       eqpEmsNm,
       repIpAddr,

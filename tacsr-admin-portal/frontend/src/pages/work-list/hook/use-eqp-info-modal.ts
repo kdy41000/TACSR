@@ -1,10 +1,11 @@
 import { useCallback } from "react";
 import { $axios } from "../../../api";
 import { useGridData } from "../../../hooks/data-grid";
-import { SortModelItem } from "../../../types";
+import { ApiRes, SortModelItem } from "../../../types";
 import dayjs from "dayjs";
 import { useModal } from "../../../hooks/modal";
 import { useActionLogger } from "../../../hooks/action-logger";
+import { TacsHistoryEqpList } from "../types/work-list-payload";
 
 export const useEqpInfoModal = (data: any) => {
   const { alert } = useModal();
@@ -28,7 +29,7 @@ export const useEqpInfoModal = (data: any) => {
   const { action } = useActionLogger();
 
   const fetchData = async (sort = sorting) => {
-    const params = {
+    const params: TacsHistoryEqpList = {
       ...getGridParams(sort),
       workId: data.workId,
       workStaDate: dayjs(data.workStaDateUi).format("YYYYMMDDHHmmss"),
@@ -38,7 +39,10 @@ export const useEqpInfoModal = (data: any) => {
     action("list", params, async () => {
       try {
         setIsLoading(true);
-        const res = await $axios.post("/workList/tacsHistoryEqpList", params);
+        const res = await $axios.post<ApiRes>(
+          "/workList/tacsHistoryEqpList",
+          params
+        );
         if (res && res.data.success) {
           setRowData(res.data.result.items);
           setTotalCount(res.data.result.totalCount);
@@ -69,7 +73,10 @@ export const useEqpInfoModal = (data: any) => {
     };
 
     action("reExport", param, async () => {
-      const res = await $axios.post("/workList/tacsHistoryReExport", param);
+      const res = await $axios.post<ApiRes>(
+        "/workList/tacsHistoryReExport",
+        param
+      );
       if (res.data.success) {
         alert(res.data.result.message);
       }

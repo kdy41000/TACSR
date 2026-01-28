@@ -22,6 +22,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.skt.tacs.common.resolver.ExcelDownload;
 import com.skt.tacs.common.utils.DateUtils;
 import com.skt.tacs.common.utils.RestUtil;
+import com.skt.tacs.mapper.ApiKeyMapper;
 import com.skt.tacs.mapper.LoginMapper;
 import com.skt.tacs.mapper.RmApprovalMapper;
 import com.skt.tacs.model.dto.internal.ExcelFileDto;
@@ -37,9 +38,11 @@ import com.skt.tacs.security.authentication.JwtUtil;
 @RequiredArgsConstructor
 public class RmApprovalService {
     private final RmApprovalMapper rmApprovalMapper;
+    private final ApiKeyMapper apiKeyMapper;
     private final LoginService loginService;
     private final LoginMapper loginMapper;
     private final JwtUtil jwtUtil;
+    private final ObjectMapper objectMapper;
 
     @Value("${tacs.api.ip}")
     private String tacsApiIp;
@@ -96,8 +99,37 @@ public class RmApprovalService {
             param.put("rmAprvId", userId);
             param.put("trigger", "TACS");
             param.remove("passwd");
+            var validateParam = new HashMap<String, Object>();
+            validateParam.put("authKey", authKey);
+            var validateKey = apiKeyMapper.validateApiKey(validateParam);
+            if (validateKey == 0) {
+                map.put("message", "유효한 API KEY가 없습니다.");
+                response.setResultStatusCode(500);
+                response.setMap(map);
+                return response;
+            }
             try {
-                RestUtil.requestPost(authKey, String.format("https://%s/gateway/rm-approval/result", tacsApiIp), param);
+                var reqUrl = String.format("http://%s/gateway/rm-approval/result", tacsApiIp);
+                log.info("authKey :: {}", authKey);
+                log.info("reqUrl :: {}", reqUrl);
+                log.info("param :: {}", param.toString());
+                var restResponse = RestUtil.requestPost(reqUrl, authKey, param);
+                var resMap = restResponse.getMap();
+
+                try {
+                    String resJson = objectMapper.writeValueAsString(resMap);
+                    log.info("[RM-APPROVAL-RESPONSE] statusCode={}, body={}",
+                            restResponse.getResultStatusCode(), resJson);
+                } catch (Exception e) {
+                    log.warn("[RM-APPROVAL-RESPONSE] statusCode={}, body(toString)={}",
+                            restResponse.getResultStatusCode(), String.valueOf(resMap));
+                }
+                if (restResponse.getResultStatusCode() != 200) {
+                    map.put("message", "RM 승인 배포 실패");
+                    response.setResultStatusCode(500);
+                    response.setMap(map);
+                    return response;
+                }
                 response.setResultStatusCode(200);
                 return response;
             } catch (Exception e) {
@@ -174,10 +206,10 @@ public class RmApprovalService {
         sheetDto.setSheetName("RM승인이력");
         sheetDto.setTitle("RM승인이력");
         sheetDto.setHeaders(
-                Arrays.asList("RM 승인 시간", "RM ID", "RM 승인 구분", "RM 승인 ID", "RM 기간", "RM 작업자 ID", "RM_EMS_IP",
-                        "RM_EQP_ID", "RM_EQP_NM", "RM_EQP_IP"));
-        sheetDto.setKeys(Arrays.asList("rmAprvDateUi", "rmUnqId", "rmTypNm", "rmAprvId", "rmDateUi",
-                "rmOprrId", "emsIp", "eqpId", "eqpNm", "eqpIp"));
+                Arrays.asList("RM 승인 시간", "RM ID", "RM 유형", "RM 상태", "RM 승인 ID", "RM 기간",
+                    "RM 작업자 ID"));
+        sheetDto.setKeys(Arrays.asList("rmAprvDateUi", "rmUnqId", "rmTypNm", "rmStatNm", "rmAprvId", "rmDateUi",
+            "rmOprrId"));
         sheetDto.setDataList(excelDataList);
 
         var fileDto = new ExcelFileDto();

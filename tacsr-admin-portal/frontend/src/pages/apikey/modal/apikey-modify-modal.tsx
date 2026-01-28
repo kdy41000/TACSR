@@ -5,6 +5,7 @@ import dayjs from "dayjs";
 import { $axios } from "../../../api";
 import { useActionLogger } from "../../../hooks/action-logger";
 import { useModal } from "../../../hooks/modal";
+import { GetEqpEmsNm } from "../types/apikey-payload";
 
 interface ApiKeyModifyModalProps {
   isOpen: boolean;
@@ -83,7 +84,7 @@ const ApiKeyModifyModal: React.FC<ApiKeyModifyModalProps> = ({
   }, []);
 
   const handleOnEqpEmsNm = useCallback(async () => {
-    const param = { emsIp };
+    const param: GetEqpEmsNm = { emsIp };
     action("list", param, async () => {
       const response = await $axios.post("/apiKey/getEqpEmsNm", param);
       if (response.data.success) {

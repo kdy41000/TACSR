@@ -119,6 +119,15 @@
            AND USE_YN = 'Y'
     </update>
 
+    <update id="restoreCodeGroup" parameterType="map">
+        UPDATE CODE_GROUP
+           SET USE_YN = 'Y'
+             , LAST_UPD_ID = #{userId}
+             , LAST_UPD_DTM = now()
+         WHERE CD_GRP_ID =#{cdGrpId}
+           AND USE_YN = 'N'
+    </update>
+
     <select id="selectCodeMgmtTotalCount" resultType="int" parameterType="map">
 		SELECT
 			COUNT(*)
@@ -281,7 +290,6 @@
              , LAST_UPD_DTM = now()
          WHERE CD_GRP_ID =#{cdGrpId}
            AND CD_ID = #{orgCdId}
-           AND USE_YN = 'Y' 
     </update>
 
     <update id="updateCode" parameterType="map">
@@ -306,6 +314,18 @@
            AND CD_ID = #{cdId}
          </if>
            AND USE_YN = 'Y' 
+    </update>
+
+    <update id="restoreCode" parameterType="map">
+        UPDATE CODE
+           SET USE_YN = 'Y'
+             , LAST_UPD_ID = #{userId}
+             , LAST_UPD_DTM = now()
+         WHERE CD_GRP_ID =#{cdGrpId}
+         <if test='cdId != null and cdId != ""'>
+           AND CD_ID = #{cdId}
+         </if>
+           AND USE_YN = 'N' 
     </update>
 
     <select id="codeGroupWithCodeCount" parameterType="map" resultType="int">

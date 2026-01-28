@@ -138,6 +138,11 @@ public class EqpMgmtService {
         var token = (String) request.getAttribute("accessToken");
         var userId = jwtUtil.getUserId(token, JwtUtil.ACCESS_TOKEN);
         param.put("userId", userId);
+        var confCnt = eqpMgmtMapper.selectEmsMqConfCount(param);
+        log.info("emsMqConf count: {}", confCnt);
+        if (confCnt > 0) {
+            eqpMgmtMapper.updateEmsMqConfIp(param);
+        }
         var result = eqpMgmtMapper.updateEqp(param);
         return result > 0 ? true : false;
     }

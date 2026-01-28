@@ -45,11 +45,11 @@ public class AuditLogService {
         var sheetDto = new ExcelSheetDto();
         sheetDto.setSheetName("감사이력조회");
         sheetDto.setTitle("감사이력조회");
-        sheetDto.setHeaders(Arrays.asList("TACS 처리시간", "명령어 실행시간", "감사구분",
-            "도메인", "작업번호", "EMS구분", "EMS 명", "EMS IP", "장비명", "장비IP", "작업자ID", "명령어내용"));
+        sheetDto.setHeaders(Arrays.asList("TACS 수신시간", "원천 이벤트시간", "감사구분",
+            "도메인", "작업번호", "EMS구분", "EMS 명", "EMS IP", "장비명", "장비IP", "작업자ID", "명령어내용", "RM식별ID"));
         sheetDto.setKeys(Arrays.asList("evntDtm", "rtAprvWorkStaDtm", "evntTypValue",
             "lnkgDmnDivValue", "workId", "lnkgTypValue", "lnkgEqpNm", "lnkgEqpIp", "eqpNm", "eqpIp",
-            "workUserId", "cmdCtt"));
+            "workUserId", "cmdCtt", "rmUnqId"));
         sheetDto.setDataList(lists);
         var fileDto = new ExcelFileDto();
         fileDto.setFileName("감사이력조회");

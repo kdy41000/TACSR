@@ -68,7 +68,7 @@ const AuthModifyModal: React.FC<AuthModifyModalProps> = ({
               <th>권한</th>
               <td>
                 <Selectbox
-                  options={codeStore.codes["ROLL_ID"] ?? []}
+                  options={codeStore.codes["ROLL_ID"]}
                   value={tacsAuth}
                   onOptionSelect={(e: SelectboxOption) => setTacsAuth(e.value)}
                 />

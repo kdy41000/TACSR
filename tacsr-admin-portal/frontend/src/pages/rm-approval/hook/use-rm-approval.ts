@@ -1,11 +1,12 @@
 import { useState, useCallback, useEffect } from "react";
 import { $axios } from "../../../api";
 import { useGridData } from "../../../hooks/data-grid";
-import { PaginationState, SortModelItem } from "../../../types";
+import { ApiRes, PaginationState, SortModelItem } from "../../../types";
 import { useModal } from "../../../hooks/modal";
 import { useCommonStore } from "../../../store";
 import dayjs from "dayjs";
 import { useActionLogger } from "../../../hooks/action-logger";
+import { RmApprovalList, RmSend } from "../types/rm-approval-payload";
 
 export const useRmApproval = () => {
   const { alert, confirm, confirmPassword } = useModal();
@@ -14,6 +15,7 @@ export const useRmApproval = () => {
   const [searchEqpCl, setSearchEqpCl] = useState<string>("");
   const [searchValue, setSearchValue] = useState<string>("");
   const [oprrId, setOprrId] = useState<string>("");
+  const [oprrDisabled, setOprrDisabled] = useState<boolean>(false);
   const [rmTypeCd, setRmTypeCd] = useState<string | null>("");
   const [dateRange, setDateRange] = useState<{
     startDate: Date;
@@ -52,7 +54,7 @@ export const useRmApproval = () => {
   } = useGridData({ initialPagination: { pageIndex: 0, pageSize: 50 } });
 
   const fetchData = async (sort = sorting, page = pagination) => {
-    const params = {
+    const params: RmApprovalList = {
       ...getGridParams(sort, page),
       searchVendorId,
       searchEqpCl,
@@ -66,9 +68,9 @@ export const useRmApproval = () => {
     action("list", params, async () => {
       try {
         setIsLoading(true);
-        const response = await $axios.post(
+        const response = await $axios.post<ApiRes>(
           "/rmApproval/rmApprovalList",
-          params
+          params,
         );
         if (response.data.success) {
           setRowData(response.data.result.items);
@@ -94,7 +96,7 @@ export const useRmApproval = () => {
       handleSortChange(sortModel);
       await fetchData(sortModel, pagination);
     },
-    [handleSortChange, pagination]
+    [handleSortChange, pagination],
   );
 
   const handlePageChangeEvent = useCallback(
@@ -102,15 +104,15 @@ export const useRmApproval = () => {
       handlePageChange(page);
       await fetchData(sorting, page);
     },
-    [handlePageChange, sorting]
+    [handlePageChange, sorting],
   );
 
   const handleSendRm = async (sendType: string) => {
-    const jsonObj = {
+    const jsonObj: RmSend = {
       rmTypCd: sendType as string,
       rmAprvList: { eqpInfo: [] } as any,
       rmOprrId: oprrId as string,
-      rmAprWorkStaDate: null as string | null,
+      rmAprvWorkStaDate: null as string | null,
       rmAprvWorkEndDate: null as string | null,
       passwd: "" as string,
     };
@@ -132,22 +134,20 @@ export const useRmApproval = () => {
       return;
     }
 
-    jsonObj.rmAprWorkStaDate = dayjs(dateRange.startDate).format(
-      "YYYYMMDDHHmmss"
+    jsonObj.rmAprvWorkStaDate = dayjs(dateRange.startDate).format(
+      "YYYYMMDDHHmm",
     );
-    jsonObj.rmAprvWorkEndDate = dayjs(dateRange.endDate).format(
-      "YYYYMMDDHHmmss"
-    );
+    jsonObj.rmAprvWorkEndDate = dayjs(dateRange.endDate).format("YYYYMMDDHHmm");
 
     const passwd = await confirmPassword();
     if (!passwd) return;
 
     jsonObj.passwd = passwd;
     action("rmApproval", jsonObj, async () => {
-      const res = await $axios.post("/rmApproval/send", jsonObj);
+      const res = await $axios.post<ApiRes>("/rmApproval/send", jsonObj);
       if (res?.data.success) {
         if (res?.data.result.resultStatusCode === 200) {
-          alert("RM승인이 정상 수행 되었습니다.");
+          alert("RM 승인 배포 성공");
         } else {
           alert(res?.data.result?.map.message);
         }
@@ -168,22 +168,42 @@ export const useRmApproval = () => {
         return;
       }
     }
+    if (rmTypeCd === "R002") {
+      if (oprrId.trim() !== "") {
+        alert("작업자를 제거해주세요.");
+        return;
+      }
+      if (selectedRows.length === 0) {
+        alert("장비를 지정해주세요.");
+        return;
+      }
+    }
+    if (rmTypeCd === "R003") {
+      if (oprrId.trim() === "") {
+        alert("작업자를 입력 해주세요.");
+        return;
+      }
+      if (selectedRows.length > 0) {
+        alert("선택된 장비를 선택해제 해주세요.");
+        return;
+      }
+    }
 
     if (oprrId !== "" && selectedRows.length > 0) {
       const ok = await confirm(
-        "해당 장비의 지정 작업자에게 RM 승인을 내리겠습니까?"
+        "해당 장비의 지정 작업자에게 RM 승인을 내리겠습니까?",
       );
       if (!ok) return;
-      handleSendRm("ROO1");
+      handleSendRm("R001");
     } else if (oprrId === "" && selectedRows.length > 0) {
       const ok = await confirm(
-        "해당 장비의 모든 작업자에게 RM 승인을 내리겠습니까?"
+        "해당 장비의 모든 작업자에게 RM 승인을 내리겠습니까?",
       );
       if (!ok) return;
       handleSendRm("R002");
     } else if (oprrId !== "" && selectedRows.length === 0) {
       const ok = await confirm(
-        `[ ${oprrId} ] 해당 작업자에게 모든 RM 승인을 내리겠습니까?`
+        `[ ${oprrId} ] 해당 작업자에게 모든 RM 승인을 내리겠습니까?`,
       );
       if (!ok) return;
       handleSendRm("R003");
@@ -215,6 +235,8 @@ export const useRmApproval = () => {
     setSearchValue,
     oprrId,
     setOprrId,
+    oprrDisabled,
+    setOprrDisabled,
     rmTypeCd,
     setRmTypeCd,
     dateRange,

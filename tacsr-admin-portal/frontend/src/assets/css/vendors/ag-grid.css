@@ -470,6 +470,6 @@ cell click 이벤트에서 highlight-row 클래스 추가
   background-position: 6px 11px;
 }
 
-.ag-grid-link:hover {
+.ag-grid-link {
   text-decoration: underline;
 }

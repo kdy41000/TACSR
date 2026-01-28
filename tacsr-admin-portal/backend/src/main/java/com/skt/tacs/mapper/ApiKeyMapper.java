@@ -21,5 +21,9 @@ public interface ApiKeyMapper {
 
     Integer updateDelYn(Map<String, Object> param);
 
+    Integer restoreApiKey(Map<String, Object> param);
+
     Integer updateActiveYn(Map<String, Object> param);
+
+    Integer validateApiKey(Map<String, Object> param);
 }

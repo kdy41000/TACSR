@@ -61,13 +61,13 @@ const AuditLog: React.FC = () => {
     () => [
       {
         field: "evntDtm",
-        headerName: "TACS 처리시간",
+        headerName: "TACS 수신시간",
         sortable: true,
         filter: true,
       },
       {
         field: "rtAprvWorkStaDtm",
-        headerName: "명령어 실행시간",
+        headerName: "원천 이벤트시간",
         sortable: true,
         filter: true,
       },
@@ -131,8 +131,14 @@ const AuditLog: React.FC = () => {
         sortable: true,
         filter: true,
       },
+      {
+        field: "rmUnqId",
+        headerName: "RM식별ID",
+        sortable: true,
+        filter: true,
+      },
     ],
-    []
+    [],
   );
 
   const handleServerSortChanged = async (sortModel: SortModelItem[]) => {
@@ -171,18 +177,6 @@ const AuditLog: React.FC = () => {
               />
             </div>
             <Selectbox
-              label={"감사 구분"}
-              labelClass="mu-search-label"
-              className="mu-search-item"
-              optionAll
-              options={optionEventType}
-              value={eventType}
-              onOptionSelect={(e: SelectboxOption) => setEventType(e.value)}
-              widthClass={"w240"}
-            />
-          </div>
-          <div className="mu-search-row">
-            <Selectbox
               label={"도메인"}
               labelClass="mu-search-label"
               className="mu-search-item"
@@ -191,6 +185,19 @@ const AuditLog: React.FC = () => {
               value={domainType}
               onOptionSelect={(e: SelectboxOption) => setDomainType(e.value)}
               widthClass={"w150"}
+            />
+          </div>
+          <div className="mu-search-row">
+            <Selectbox
+              label={"감사 구분"}
+              labelClass="mu-search-label"
+              className="mu-search-item"
+              optionAll
+              options={optionEventType}
+              value={eventType}
+              onOptionSelect={(e: SelectboxOption) => setEventType(e.value)}
+              widthClass={"w250"}
+              // autoWidth
             />
             <Selectbox
               label={"EMS 구분"}
@@ -206,9 +213,9 @@ const AuditLog: React.FC = () => {
               type="text"
               value={emsOrEquipIp}
               placeholder="입력해주세요."
-              label="EMS IP / 장비 IP"
+              label="EMS IP/장비 IP"
               labelClass="mu-search-label"
-              className="mu-search-item"
+              className="mu-search-item w270"
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 setEmsOrEquipIp(e.target.value)
               }
@@ -222,7 +229,7 @@ const AuditLog: React.FC = () => {
               placeholder="입력해주세요."
               label="작업자 ID"
               labelClass="mu-search-label"
-              className="mu-search-item"
+              className="mu-search-item w250"
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 setWorkUserId(e.target.value)
               }
@@ -236,7 +243,7 @@ const AuditLog: React.FC = () => {
               placeholder="입력해주세요."
               label="작업번호"
               labelClass="mu-search-label"
-              className="mu-search-item"
+              className="mu-search-item w250"
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                 setWorkId(e.target.value)
               }

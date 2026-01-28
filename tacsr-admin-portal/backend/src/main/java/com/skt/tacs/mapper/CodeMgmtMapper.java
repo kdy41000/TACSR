@@ -22,6 +22,8 @@ public interface CodeMgmtMapper {
 
     Integer updateCodeGroupUseYn(Map<String, Object> param);
 
+    Integer restoreCodeGroup(Map<String, Object> param);
+
     Integer selectCodeMgmtTotalCount(Map<String, Object> param);
 
     List<CamelCaseMap> selectCodeMgmtList(Map<String, Object> param);
@@ -33,6 +35,8 @@ public interface CodeMgmtMapper {
     Integer updateCode(Map<String, Object> param);
 
     Integer updateCodeUseYn(Map<String, Object> param);
+
+    Integer restoreCode(Map<String, Object> param);
 
     Integer selectCodeIdCount(Map<String, Object> param);
 

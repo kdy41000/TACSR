@@ -26,7 +26,7 @@ const widthClassMap: { [key: string]: number } = widthClasses.reduce(
     acc[`w${w}`] = w;
     return acc;
   },
-  {} as { [key: string]: number }
+  {} as { [key: string]: number },
 );
 
 const Selectbox: React.FC<SelectboxProps> = ({
@@ -57,7 +57,7 @@ const Selectbox: React.FC<SelectboxProps> = ({
 
   const [isOpen, setIsOpen] = useState(false);
   const [selected, setSelected] = useState<SelectboxOption | undefined>(
-    finalOptions.find((opt) => opt.value === value) || finalOptions[0]
+    finalOptions.find((opt) => opt.value === value) || finalOptions[0],
   );
 
   const [computedWidthClass, setComputedWidthClass] = useState<
@@ -69,8 +69,11 @@ const Selectbox: React.FC<SelectboxProps> = ({
   useEffect(() => {
     const newSelected =
       finalOptions.find((opt) => opt.value === value) || finalOptions[0];
-    setSelected(newSelected);
-  }, [value, finalOptions]);
+
+    if (newSelected?.value !== selected?.value) {
+      setSelected(newSelected);
+    }
+  }, [value, finalOptions, selected?.value]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {

@@ -33,6 +33,7 @@ const CodeGroup: React.FC = () => {
     handleOpenModifyModal,
     handleOnModify,
     handleDelete,
+    handleRestore,
     handleSortChange,
     handlePageChange,
     modifyData,
@@ -110,10 +111,16 @@ const CodeGroup: React.FC = () => {
                 onClick={() => handleDelete(params.data)}
               />
             </>
-          ) : null,
+          ) : (
+            <Button
+              label={"원복"}
+              className="mu-btn-primary"
+              onClick={() => handleRestore(params.data)}
+            />
+          ),
       },
     ],
-    [handleDelete, handleOpenModifyModal]
+    [handleDelete, handleOpenModifyModal, handleRestore]
   );
 
   const handleServerSortChanged = async (sortModel: SortModelItem[]) => {

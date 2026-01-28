@@ -176,10 +176,10 @@ public class MonitoringService {
         // 현재 기준 이틀전 00시 00분
         // 기본 데이터 조회
         Map<String, Object> param = new HashMap<>();
-        param.put("searchType", "time");
+        // param.put("searchType", "time");
         
         // 현재 시간에서 이틀 전 00시 00분 계산
-        String currentDate = DateUtils.getDate("yyyyMMdd");
+        /*String currentDate = DateUtils.getDate("yyyyMMdd");
         String twoDaysAgo = DateUtils.addTime(currentDate + "000000", "yyyyMMddHHmmss", Calendar.DATE, -2);
         String stdTime = twoDaysAgo.substring(0, 8) + "000000"; // YYYYMMDD000000 형식
         
@@ -189,7 +189,8 @@ public class MonitoringService {
         if (equipCount <= 0) {
             param.put("searchType", "count");
             param.put("equipSearchLimitCount", EQUIP_SEARCH_LIMIT_COUNT);
-        }
+        }*/
+        param.put("equipSearchLimitCount", EQUIP_SEARCH_LIMIT_COUNT);
         List<CamelCaseMap> rawData = commandHistoryMapper.selectLinkEqpTreeList(param);
 
         // 트리 구조 만들기

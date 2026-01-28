@@ -77,4 +77,11 @@
         )
     </select>
 
+    <select id="selectExistsEmsMqList" resultType="CamelCaseMap">
+        SELECT 
+            WORK_MQ_NM
+            , REAL_MQ_NM
+        FROM EMS_MQ_CONF
+    </select>
+
 </mapper>

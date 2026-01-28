@@ -189,14 +189,14 @@ const EqpMgmt: React.FC = () => {
               className="mu-search-item"
               widthClass="w200"
               optionAll
-              options={codeStore.codes["MTSO_LIST"] ?? []}
+              options={codeStore.codes["MTSO_LIST"]}
               value={searchMtsoId}
               onOptionSelect={(e: SelectboxOption) => setSearchMtsoId(e.value)}
             />
             <FilterSelectbox
               labelClass="mu-search-label"
               label={"장비군"}
-              options={codeStore.codes["CL_LIST"] ?? []}
+              options={codeStore.codes["CL_LIST"]}
               value={searchEqpClId}
               onOptionSelect={(e: FilterSelectboxOption) =>
                 setSearchEqpClId(e.value)

@@ -102,7 +102,7 @@ const AuthMgmt: React.FC = () => {
               labelClass="mu-search-label"
               label={"사용자 등급"}
               optionAll
-              options={codeStore.codes["ROLL_ID"] ?? []}
+              options={codeStore.codes["ROLL_ID"]}
               value={authLevel}
               onOptionSelect={(e: SelectboxOption) => setAuthLevel(e.value)}
             />

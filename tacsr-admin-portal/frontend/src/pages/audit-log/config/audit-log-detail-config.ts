@@ -54,7 +54,8 @@ export const rtAprvStatRepo: Record<string, string> = {
 export const commonSection: SectionConfig = {
   fields: [
     { key: "evntTypValue", label: "감사 구분", colspan: 3 },
-    { key: "evntDtm", label: "날짜" },
+    { key: "evntDtm", label: "TACS 수신시간" },
+    { key: "srcEvntDtm", label: "원천 이벤트시간" },
     { key: "lnkgDmnDivValue", label: "도메인" },
     { key: "lnkgTypValue", label: "EMS 구분" },
     { key: "lnkgEqpNm", label: "EMS 명" },
@@ -609,8 +610,9 @@ export const tacsConditionalSections: Record<string, SectionConfig> = {
 
 export const tacsCommonSection: SectionConfig = {
   fields: [
-    { key: "evntTypValue", label: "감사 구분" },
-    { key: "evntDtm", label: "날짜" },
+    { key: "evntTypValue", label: "감사 구분", colspan: 3 },
+    { key: "evntDtm", label: "TACS 수신시간" },
+    { key: "srcEvntDtm", label: "원천 이벤트시간" },
   ],
 };
 

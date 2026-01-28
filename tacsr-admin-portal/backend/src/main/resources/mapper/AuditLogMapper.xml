@@ -29,12 +29,17 @@
             ,	EVNT_TYP_CD
             ,   EVNT_TYP_VALUE
             ,	DATE_FORMAT(EVNT_DTM, '%Y-%m-%d %H:%i:%s') EVNT_DTM
+            ,   DATE_FORMAT(SRC_EVNT_DTM, '%Y-%m-%d %H:%i:%s') SRC_EVNT_DTM
             ,	CASE WHEN EVNT_HEAD_TYP_VALUE = 'AUDIT_TACS' THEN 999 ELSE LNKG_DMN_DIV_CD END LNKG_DMN_DIV_CD
             ,   CASE WHEN EVNT_HEAD_TYP_VALUE = 'AUDIT_TACS' THEN 'TACS' WHEN EVNT_HEAD_TYP_VALUE = 'TSSO-RELAY' THEN 'TSSO-RELAY' ELSE LNKG_DMN_DIV_VALUE END LNKG_DMN_DIV_VALUE
             ,   CASE WHEN EVNT_HEAD_TYP_VALUE = 'AUDIT_TACS' THEN 99 ELSE LNKG_TYP_CD END LNKG_TYP_CD
             ,   CASE WHEN EVNT_HEAD_TYP_VALUE = 'AUDIT_TACS' THEN 'TACS' WHEN EVNT_HEAD_TYP_VALUE = 'TSSO-RELAY' THEN 'TSSO-RELAY' ELSE LNKG_TYP_VALUE END LNKG_TYP_VALUE
             ,	LNKG_EQP_ID
-            ,	IFNULL(NULLIF(LNKG_EQP_NM, ''), '-') LNKG_EQP_NM
+            ,   CASE
+                    WHEN NULLIF(A.LNKG_EQP_NM, '') IS NULL
+                        THEN IFNULL(NULLIF(F.EQP_EMS_NM, ''), '-')
+                    ELSE IFNULL(NULLIF(A.LNKG_EQP_NM, ''), '-')
+                END AS LNKG_EQP_NM
             ,	IFNULL(NULLIF(LNKG_EQP_IP, ''), '-') LNKG_EQP_IP
             ,	AUTH_TYP_CD
             ,	UNQ_IDNT_NO
@@ -72,7 +77,15 @@
             ,	RT_APRV_STAT
             ,	RT_APRV_ID
             ,	DATE_FORMAT(RT_APRV_DTM, '%Y-%m-%d %H:%i:%s') RT_APRV_DTM
-            ,	IFNULL(DATE_FORMAT(RT_APRV_WORK_STA_DTM, '%Y-%m-%d %H:%i:%s'), '-') RT_APRV_WORK_STA_DTM
+            ,	CASE
+                WHEN EVNT_TYP_CD IN ('03', '16', '97')
+                    THEN DATE_FORMAT(SRC_EVNT_DTM, '%Y-%m-%d %H:%i:%s')
+                WHEN RT_APRV_WORK_STA_DTM IS NOT NULL
+                    THEN DATE_FORMAT(RT_APRV_WORK_STA_DTM, '%Y-%m-%d %H:%i:%s')
+                WHEN STR_TO_DATE(ETC_ITEM_06, '%Y%m%d%H%i%s') IS NOT NULL
+                    THEN DATE_FORMAT(STR_TO_DATE(ETC_ITEM_06, '%Y%m%d%H%i%s'),'%Y-%m-%d %H:%i:%s')
+                    ELSE '-'
+                END AS RT_APRV_WORK_STA_DTM
             ,	DATE_FORMAT(RT_APRV_WORK_END_DTM, '%Y-%m-%d %H:%i:%s') RT_APRV_WORK_END_DTM
             ,	ACC_OPRR_ID
             ,	ACC_FUNC_TURN
@@ -157,14 +170,23 @@
 
                     ) E
                     ON A.RM_TYP_CD = E.CD_ID
+                LEFT OUTER JOIN
+                (
+                    SELECT
+                        REP_IP_ADDR
+                    ,   MAX(EQP_EMS_NM) AS EQP_EMS_NM
+                    FROM LINK_EQP
+                    GROUP BY REP_IP_ADDR
+                ) F
+                ON A.LNKG_EQP_IP = F.REP_IP_ADDR
             WHERE 1 = 1
-            <if test='searchDateType == "evntEtm"'>
-                AND EVNT_DTM &gt;= DATE_FORMAT(#{startDate}, '%Y%m%d%H%i%s')
-                AND EVNT_DTM &lt;  DATE_FORMAT(#{endDate}, '%Y%m%d%H%i%s')
+            <if test='searchDateType == "evntDtm"'>
+                AND EVNT_DTM &gt;= STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s')
+                AND EVNT_DTM &lt;  STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
             </if>
             <if test='searchDateType == "rtAprvWorkStaDtm"'>
-                AND RT_APRV_WORK_STA_DTM &gt;= DATE_FORMAT(#{startDate}, '%Y%m%d%H%i%s')
-                AND RT_APRV_WORK_STA_DTM &lt;  DATE_FORMAT(#{endDate}, '%Y%m%d%H%i%s')
+                AND RT_APRV_WORK_STA_DTM &gt;= STR_TO_DATE(#{startDate}, '%Y%m%d%H%i%s')
+                AND RT_APRV_WORK_STA_DTM &lt;  STR_TO_DATE(#{endDate}, '%Y%m%d%H%i%s')
             </if>
         ) A
         WHERE 1 = 1
@@ -207,6 +229,7 @@
                             <when test='s.colId == "EQP_IP"'>EQP_IP</when>
                             <when test='s.colId == "WORK_USER_ID"'>WORK_USER_ID</when>
                             <when test='s.colId == "CMD_CTT"'>CMD_CTT</when>
+                            <when test='s.colId == "RM_UNQ_ID"'>RM_UNQ_ID</when>
                         </choose>
                         <choose>
                             <when test='s.sort == "asc"'>ASC</when>

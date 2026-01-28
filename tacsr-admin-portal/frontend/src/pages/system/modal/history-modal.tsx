@@ -10,6 +10,7 @@ import { useGridData } from "../../../hooks/data-grid";
 import { useModal } from "../../../hooks/modal";
 import { DateRange, PaginationState } from "../../../types";
 import { getTodayRange } from "../../../utils";
+import { SystemHistoryList } from "../types/system-payload";
 
 interface HistoryModalProps {
   isOpen: boolean;
@@ -46,7 +47,7 @@ const HistoryModal: React.FC<HistoryModalProps> = ({
   const columnDefs: ColDef[] = useMemo(
     () => [
       {
-        field: "eventDtm",
+        field: "evntDtm",
         headerName: "발생시간",
         sortable: false,
         filter: true,
@@ -60,7 +61,7 @@ const HistoryModal: React.FC<HistoryModalProps> = ({
         width: 500,
       },
       {
-        field: "etcITem02",
+        field: "etcItem02",
         headerName: "연동상태",
         sortable: false,
         filter: true,
@@ -81,7 +82,7 @@ const HistoryModal: React.FC<HistoryModalProps> = ({
         return;
       }
 
-      const params = {
+      const params: SystemHistoryList = {
         ...getGridParams(sort, page),
         lnkgEqpIp: data.repIpAddr,
         startDate: dayjs(dateRange.startDate).format("YYYYMMDDHHmm"),

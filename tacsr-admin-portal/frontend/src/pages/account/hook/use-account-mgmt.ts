@@ -5,6 +5,14 @@ import { downloadExcel } from "../../../utils";
 import { useCommonStore, useLoadingStore } from "../../../store";
 import { useModal } from "../../../hooks/modal";
 import { useActionLogger } from "../../../hooks/action-logger";
+import {
+  AccountMgmtDelete,
+  AccountMgmtList,
+  AccountMgmtModify,
+  DownloadExcelAccountMgmt,
+  InitLoginFailCnt,
+} from "../types/account-payload";
+import { ApiRes } from "../../../types";
 
 export const useAccountMgmt = () => {
   const { alert, confirm, confirmDelete } = useModal();
@@ -41,7 +49,7 @@ export const useAccountMgmt = () => {
 
   const fetchData = useCallback(
     async (sort = sorting, page = pagination) => {
-      const params = {
+      const params: AccountMgmtList = {
         ...getGridParams(sort, page),
         userLevel,
         searchOrgNm,
@@ -53,7 +61,7 @@ export const useAccountMgmt = () => {
       action("list", params, async () => {
         try {
           setIsLoading(true);
-          const response = await $axios.post(
+          const response = await $axios.post<ApiRes>(
             "/account/accountMgmtList",
             params
           );
@@ -98,10 +106,15 @@ export const useAccountMgmt = () => {
         `${userId} 해당 아이디 로그인 실패 횟수를 초기화 하시겠습니까?`
       );
       if (!ok) return;
-      action("update", { userId }, async () => {
-        const response = await $axios.post("/account/initLoginFailCnt", {
-          userId,
-        });
+      const params: InitLoginFailCnt = {
+        userId,
+        loginFailCnt: 0,
+      };
+      action("update", params, async () => {
+        const response = await $axios.post<ApiRes>(
+          "/account/initLoginFailCnt",
+          params
+        );
         if (response.data.success && response.data.result) {
           alert("초기화 하였습니다.");
           fetchData();
@@ -128,9 +141,9 @@ export const useAccountMgmt = () => {
   );
 
   const handleOnModify = useCallback(
-    async (payload: any) => {
+    async (payload: AccountMgmtModify) => {
       action("update", payload, async () => {
-        const response = await $axios.post(
+        const response = await $axios.post<ApiRes>(
           "/account/accountMgmtModify",
           payload
         );
@@ -150,29 +163,25 @@ export const useAccountMgmt = () => {
     async (userId: string) => {
       const ok = await confirmDelete(userId);
       if (!ok) return;
-      action(
-        "delete",
-        {
-          userId,
-        },
-        async () => {
-          const response = await $axios.post("/account/accountMgmtDelete", {
-            userId,
-          });
-          if (response.data.success && response.data.result) {
-            alert("삭제 되었습니다.");
-            fetchData();
-          } else {
-            alert("오류가 발생하였습니다.");
-          }
+      const params: AccountMgmtDelete = { userId };
+      action("delete", params, async () => {
+        const response = await $axios.post<ApiRes>(
+          "/account/accountMgmtDelete",
+          params
+        );
+        if (response.data.success && response.data.result) {
+          alert("삭제 되었습니다.");
+          fetchData();
+        } else {
+          alert("오류가 발생하였습니다.");
         }
-      );
+      });
     },
     [confirmDelete, alert, fetchData, action]
   );
 
   const handleDataExcelDownload = useCallback(() => {
-    const params = {
+    const params: DownloadExcelAccountMgmt = {
       userLevel,
       searchOrgNm,
       searchType,

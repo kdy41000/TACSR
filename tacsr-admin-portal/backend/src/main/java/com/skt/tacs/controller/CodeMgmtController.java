@@ -81,6 +81,18 @@ public class CodeMgmtController {
         }
     }
 
+    @PostMapping("/codeGroupMgmtRestore")
+    public ApiResponse<?> codeGroupMgmtRestore(@RequestBody Map<String, Object> param, HttpServletRequest request) {
+        var validator = ParamValidator.of(param);
+        validator.rule("cdGrpId", Integer.class);
+        validator.validate();
+        try {
+            return ApiResponse.ok(codeMgmtService.codeGroupMgmtRestore(param, request));
+        } catch (Exception e) {
+            return ApiResponse.fail();
+        }
+    }
+
     @PostMapping("/codeGroupWithCodeCount")
     public ApiResponse<?> codeGroupWithCodeCount(@RequestBody Map<String, Object> param) {
         var validator = ParamValidator.of(param);
@@ -149,6 +161,19 @@ public class CodeMgmtController {
         validator.validate();
         try {
             return ApiResponse.ok(codeMgmtService.codeMgmtDelete(param, request));
+        } catch (Exception e) {
+            return ApiResponse.fail();
+        }
+    }
+
+    @PostMapping("/codeMgmtRestore")
+    public ApiResponse<?> codeMgmtRestore(@RequestBody Map<String, Object> param, HttpServletRequest request) {
+        var validator = ParamValidator.of(param);
+        validator.rule("cdGrpId", Integer.class);
+        validator.rule("cdId", String.class);
+        validator.validate();
+        try {
+            return ApiResponse.ok(codeMgmtService.codeMgmtRestore(param, request));
         } catch (Exception e) {
             return ApiResponse.fail();
         }

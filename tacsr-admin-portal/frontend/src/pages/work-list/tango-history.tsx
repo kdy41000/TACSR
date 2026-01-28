@@ -9,6 +9,7 @@ import { DataGrid } from "../../components/data-grid";
 import { emsExpStatOptions } from "../../constants/constants";
 import { DataGridColDef, SelectboxOption } from "../../types";
 import { useTangoHistory } from "./hook/use-tango-history";
+import { getEmsExpStatCds } from "../../utils";
 
 const TangoHistory: React.FC = () => {
   const {
@@ -29,8 +30,23 @@ const TangoHistory: React.FC = () => {
     handleDataExcelDownload,
     handleSearch,
   } = useTangoHistory();
+  const SUCCESS_CODES = useMemo(() => new Set(getEmsExpStatCds("Y")), []);
+  const FAIL_CODES = useMemo(() => new Set(getEmsExpStatCds("N")), []);
   const columnDefs: DataGridColDef[] = useMemo(
     () => [
+      {
+        field: "emsExpStatNm",
+        headerName: "EMS전송상태",
+        sortable: true,
+        filter: false,
+        width: 160,
+        cellClass: (params) => {
+          const statCdStr = String(params.data?.emsExpStatCd ?? "");
+          if (SUCCESS_CODES.has(statCdStr)) return "color-positive";
+          if (FAIL_CODES.has(statCdStr)) return "color-negative";
+          return "";
+        },
+      },
       {
         field: "dmnDivNm",
         headerName: "도메인",
@@ -53,15 +69,8 @@ const TangoHistory: React.FC = () => {
         cellStyle: { textAlign: "left" },
       },
       {
-        field: "frstRegId",
-        headerName: "작업등록자",
-        sortable: true,
-        filter: true,
-        cellStyle: { textAlign: "left" },
-      },
-      {
-        field: "workAprvDtm",
-        headerName: "작업승인시간",
+        field: "workRegrtId",
+        headerName: "최초작업등록자",
         sortable: true,
         filter: true,
         cellStyle: { textAlign: "left" },
@@ -94,21 +103,8 @@ const TangoHistory: React.FC = () => {
         filter: true,
         cellStyle: { textAlign: "left" },
       },
-      {
-        field: "emsExpStatNm",
-        headerName: "EMS전송상태",
-        sortable: true,
-        filter: false,
-        width: 160,
-        cellClass: (params) =>
-          params.value === "전송성공"
-            ? "color-positive"
-            : params.value === "전송실패"
-            ? "color-negative"
-            : "",
-      },
     ],
-    []
+    [],
   );
 
   return (
@@ -120,7 +116,7 @@ const TangoHistory: React.FC = () => {
               label={"TANGO 승인시간"}
               labelClass="mu-search-label w130"
               tooltip={[
-                "TANGO 승인시간: 작업등록 후 TANGO 승인시간",
+                "TANGO 승인시간: 작업등록 후 TANGO 승인시간(MAX) / WM API호출 파라미터",
                 "종료시간: 포함안됨",
               ]}
               startDate={dateRange.startDate}

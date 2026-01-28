@@ -119,12 +119,12 @@
 		<dependency>
             <groupId>ch.qos.logback</groupId>
             <artifactId>logback-classic</artifactId>
-            <version>1.5.22</version>
+            <version>1.5.25</version>
         </dependency>
         <dependency>
             <groupId>ch.qos.logback</groupId>
             <artifactId>logback-core</artifactId>
-            <version>1.5.22</version>
+            <version>1.5.25</version>
         </dependency>
 		<!-- //TOSCA -->
 		<dependency>
@@ -227,12 +227,12 @@
 	</dependencies>
 
 	<build>
-		<!-- <finalName>
+		<finalName>
 			${project.artifactId}-${project.version}-${git.branch}-${git.commit.id.abbrev}-${git.build.time}
-		</finalName> -->
+		</finalName>
 
 		<plugins>
-			<!-- <plugin>
+			<plugin>
 				<groupId>io.github.git-commit-id</groupId>
 				<artifactId>git-commit-id-maven-plugin</artifactId>
 				<version>9.0.2</version>
@@ -249,7 +249,7 @@
 						<includeOnlyProperty>git.build.time</includeOnlyProperty>
 					</includeOnlyProperties>
 				</configuration>
-			</plugin> -->
+			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
@@ -364,14 +364,14 @@
 				</executions>
 			</plugin>
 
-			<!-- <plugin>
+			<plugin>
 				<groupId>io.takari</groupId>
 				<artifactId>maven</artifactId>
 				<version>0.7.7</version>
-			</plugin> -->
+			</plugin>
 
 			<!-- JAR Manifest에 git info 기록 -->
-			<!-- <plugin>
+			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-jar-plugin</artifactId>
 				<version>3.3.0</version>
@@ -385,7 +385,7 @@
 						</manifestEntries>
 					</archive>
 				</configuration>
-			</plugin> -->
+			</plugin>
 		</plugins>
 	</build>
 

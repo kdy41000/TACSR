@@ -39,18 +39,21 @@ const CmdSciprtModal: React.FC<CmdSciprtModalProps> = ({
         headerName: "명령어 실행순서",
         sortable: false,
         filter: false,
+        width: 130,
       },
       {
         field: "cmdMtchMeansCd",
         headerName: "명령어 매칭 방식",
         sortable: false,
         filter: true,
+        width: 170,
       },
       {
         field: "cmdCtt",
         headerName: "명령어 내용",
         sortable: false,
         filter: true,
+        width: 170,
       },
     ];
 
@@ -60,42 +63,49 @@ const CmdSciprtModal: React.FC<CmdSciprtModalProps> = ({
         headerName: "구분",
         sortable: false,
         filter: false,
+        width: 60,
       },
       {
         field: "scptNm",
         headerName: "스크립트 명",
         sortable: false,
         filter: true,
+        width: 250,
       },
       {
         field: "scptExstcYn",
         headerName: "스크립트 존재",
         sortable: false,
         filter: true,
+        width: 150,
       },
       {
         field: "scptOvrWrtYn",
         headerName: "스크립트 덮어쓰기",
         sortable: false,
         filter: true,
+        width: 160,
       },
       {
         field: "atchdPathFileNm",
         headerName: "스크립트 경로",
         sortable: false,
         filter: true,
+        width: 250,
       },
       {
         field: "atflExecPathNm",
         headerName: "스크립트 실행 위치",
         sortable: false,
         filter: true,
+        width: 170,
       },
       {
         field: "rskCmdInclYn",
         headerName: "스크립트 위험명령 포함",
         sortable: false,
         filter: true,
+        width: 185,
       },
     ];
 
@@ -123,7 +133,6 @@ const CmdSciprtModal: React.FC<CmdSciprtModalProps> = ({
           columnDefs={columnDefs}
           rowData={rowData}
           resetGrid={resetGrid}
-          autoColumnWidth
         />
       </div>
     </Modal>

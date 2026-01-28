@@ -12,10 +12,11 @@ import { DataGrid } from "../../components/data-grid";
 import EqpInfoModal from "./modal/eqp-info-modal";
 import CmdSciprtModal from "./modal/cmd-script-modal";
 import { useTacsHistory } from "./hook/use-tacs-history";
+import { getEmsExpStatCds } from "../../utils";
 
 const TacsStatistic: React.FC = () => {
   const {
-    codeStore,
+    domainOptions,
     searchDateType,
     setSearchDateType,
     dateRange,
@@ -47,9 +48,23 @@ const TacsStatistic: React.FC = () => {
     handleDataExcelDownload,
     handleCmdScript,
   } = useTacsHistory();
-
+  const SUCCESS_CODES = useMemo(() => new Set(getEmsExpStatCds("Y")), []);
+  const FAIL_CODES = useMemo(() => new Set(getEmsExpStatCds("N")), []);
   const columnDefs: DataGridColDef[] = useMemo(
     () => [
+      {
+        field: "emsExpStatNm",
+        headerName: "EMS전송상태",
+        sortable: true,
+        filter: false,
+        width: 160,
+        cellClass: (params) => {
+          const statCdStr = String(params.data?.emsExpStatCd ?? "");
+          if (SUCCESS_CODES.has(statCdStr)) return "color-positive";
+          if (FAIL_CODES.has(statCdStr)) return "color-negative";
+          return "";
+        },
+      },
       {
         field: "dmnDivNm",
         headerName: "도메인",
@@ -82,25 +97,18 @@ const TacsStatistic: React.FC = () => {
         filter: true,
       },
       {
-        field: "emsExpStatNm",
-        headerName: "EMS전송상태",
-        sortable: true,
-        filter: false,
-        width: 160,
-        cellClass: (params) =>
-          params.value === "전송성공"
-            ? "color-positive"
-            : params.value === "전송실패"
-            ? "color-negative"
-            : "",
-      },
-      {
         field: "deleteYn",
         headerName: "삭제여부",
         sortable: true,
         filter: true,
         cellClass: (params) =>
           params.value === "Y" ? "color-positive" : "color-negative",
+      },
+      {
+        field: "tangoLastChgDateUi",
+        headerName: "TANGO 최종작업수정시간",
+        sortable: true,
+        filter: true,
       },
       {
         field: "workEvntDtmUi",
@@ -172,7 +180,7 @@ const TacsStatistic: React.FC = () => {
               className="mu-search-item"
               autoWidth
               optionAll
-              options={codeStore.codes["DMN_DIV_CD"]}
+              options={domainOptions}
               value={searchDomainCd}
               onOptionSelect={(e: SelectboxOption) =>
                 setSearchDomainCd(e.value)
